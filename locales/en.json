@@ -33,7 +33,7 @@
   "nextVisit.title": "Next visit",
   "nextVisit.attention": "Needs attention",
   "nextVisit.nothing": "Nothing needs attention.",
-  "nextVisit.missedDoses": "{count} diary entries mention a missed dose",
+  "nextVisit.missedDoses": "Missed doses reported in the diary: {count}",
   "nextVisit.unanswered": "Unanswered question",
   "nextVisit.progress": "Progress from diary",
   "nextVisit.noDiary": "No diary entries yet.",
