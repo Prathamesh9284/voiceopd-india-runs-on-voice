@@ -23,7 +23,7 @@ Copy `.env.example` to `.env` and fill in the keys you have. Each service is opt
 
 | Capability | Order tried (configurable) |
 |---|---|
-| AI | OpenAI → Google Gemini → Ollama Cloud (keys rotated when one is rate-limited) → template |
+| AI | OpenAI → Google Gemini → template |
 | Speech-to-text | ElevenLabs Scribe → local Whisper → sample input |
 | Text-to-speech | ElevenLabs → local Piper (English) → phone's built-in voice |
 | Files | Cloudinary (private, expiring links) → local disk |

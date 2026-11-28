@@ -25,7 +25,7 @@ The doctor talks normally and approves an AI-drafted note. The patient opens a p
 | Files | **Cloudinary** (private, authenticated delivery, signed expiring URLs); fallback is a local Docker volume | Hosted media storage; local fallback for keyless runs |
 | Speech-to-text | **ElevenLabs Scribe**; fallback is **local Whisper** container; last resort is mock | Real transcription even without keys |
 | Text-to-speech | **ElevenLabs**; fallback is **Piper** container (**English only**); last resort is the browser's voice | Keyless voice output |
-| AI | **OpenAI** (small model); fallback is **Ollama Cloud** with a 5-key rotating pool; last resort is mock | The demo never breaks |
+| AI | **OpenAI** (small model); fallback is **Google Gemini** (gemini-3.1-flash-lite); last resort is mock | The demo never breaks |
 | Hosting | **Vercel** for the live link; Docker Compose for judges | Stable HTTPS link; keyless judge runs |
 | Auth | Built-in doctor login (seeded accounts, bcrypt hashes, signed session cookie) | Works with no external keys |
 
@@ -44,7 +44,7 @@ voiceopd/
 │   ├── config/                    app.config.js + env.js (the only place env is read)
 │   ├── providers/
 │   │   ├── registry.js            builds ordered provider chains from config + available keys
-│   │   ├── ai/        openai.js, ollama.js (key pool), mock.js
+│   │   ├── ai/        openai.js, gemini.js, mock.js
 │   │   ├── stt/       elevenlabs.js, whisperLocal.js, mock.js
 │   │   ├── tts/       elevenlabs.js, piperLocal.js, browser.js (client-side marker)
 │   │   └── storage/   cloudinary.js, local.js
@@ -66,10 +66,8 @@ voiceopd/
 
 **Provider chain rule (one shared implementation):** for each capability, try the providers in configured order. A provider is used only if its required env vars exist. On failure (network, 401, 429, quota) it moves to the next. The active chain is shown on `/status` and logged at startup.
 
-**Ollama key pool:** `OLLAMA_API_KEYS` (comma-separated). Round-robin. A key that returns 401, 429 or a quota error is benched for `ai.ollama.keyCooldownMs`. If all keys are benched, the chain moves on to the next provider.
-
 ## 5. Configuration (`lib/config/app.config.js`, values overridable by env)
-- `ai`: providers order, model per provider, timeout, retries, Ollama cooldown.
+- `ai`: providers order, model per provider, timeout, retries.
 - `stt` / `tts`: providers order, ElevenLabs voice per language, Whisper model size, Piper voice, accepted audio MIME types (webm, mp4, mpeg, wav).
 - `languages`: full list (ElevenLabs codes) and `fallbackLanguages: ["en"]`.
 - `safety`: `phoneCheckMaxAttempts: 3`, `phoneCheckDigits: 4`, `linkTokenBytes: 32`, `generalEmergencies: [...]`, `signedUrlTtlSeconds`.
@@ -78,7 +76,7 @@ voiceopd/
 - `demo`: `showCredentials` (true when keys are missing), demo accounts.
 - `limits`: max audio size and length, `maxDuration` for the Vercel functions that process audio.
 
-Secrets come from env only: `DATABASE_URL`, `SESSION_SECRET`, `OPENAI_API_KEY`, `OLLAMA_API_KEYS`, `ELEVENLABS_API_KEY`, `CLOUDINARY_URL`, `WHISPER_URL`, `PIPER_URL`. If `SESSION_SECRET` is missing in a keyless run, a random one is generated at startup and a notice is logged.
+Secrets come from env only: `DATABASE_URL`, `SESSION_SECRET`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `CLOUDINARY_URL`, `WHISPER_URL`, `PIPER_URL`. If `SESSION_SECRET` is missing in a keyless run, a random one is generated at startup and a notice is logged.
 
 ## 6. Data model (Postgres)
 - **doctors**: id, name, email, password_hash.
@@ -115,7 +113,7 @@ Patient (`/p/[token]`): phone check (lock after 3 wrong tries) → play and repl
 `docker-compose.yml`: `app` (port 3000), `db` (postgres:16), `whisper` (local STT), `piper` (local TTS). Multi-arch images. The app does not wait on whisper or piper; if they are unreachable, the chain falls to mock. Migrations and seed run automatically at app start when the database is empty. With no `.env`, a judge runs `docker compose up`, opens http://localhost:3000, signs in with the shown demo account, and walks the full flow in English.
 
 ## 11. Testing
-- Unit tests (Vitest) for the pipeline safety rules: warning first, answer only from the note, save when unclear, approval gate, re-approval keeps the last approved version, phone-check lock, Ollama key rotation, provider chain skip on a missing key.
+- Unit tests (Vitest) for the pipeline safety rules: warning first, answer only from the note, save when unclear, approval gate, re-approval keeps the last approved version, phone-check lock, provider chain skip on a missing key.
 - One end-to-end script that drives the seeded flow in mock mode.
 - Release check: fresh clone → `docker compose up` with no `.env` → main screen on :3000 (the "ask a friend" rule).
 
