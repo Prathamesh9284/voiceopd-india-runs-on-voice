@@ -113,5 +113,9 @@
   "consult.noteHint": "Check every field. Nothing reaches the patient until you approve.",
   "consult.editByVoiceHint": "Say the change, for example “change the duration to five days”.",
   "consult.saved": "Changes saved",
-  "consult.approved": "Approved. The patient explanation is ready to share."
+  "consult.approved": "Approved. The patient explanation is ready to share.",
+  "patient.diagnosis": "Diagnosis",
+  "patient.medicines": "Medicines",
+  "patient.advice": "Advice",
+  "patient.warningSigns": "Get medical help immediately if you notice"
 }

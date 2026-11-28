@@ -50,6 +50,12 @@ describe('consultation pipeline (no keys)', () => {
     const explanation = await q.latestExplanation(c.id);
     expect(explanation.language).toBe('en');
     expect(explanation.text).toContain('Paracetamol');
+    expect(explanation.sections.diagnosis).toBe('Viral fever');
+    expect(explanation.sections.medicines).toEqual([
+      { name: 'Paracetamol 650 mg', instructions: '1 tablet, twice a day after food, for 3 days' },
+    ]);
+    expect(explanation.sections.warningSigns).toEqual(['fever above 102', 'breathless']);
+    expect(explanation.sections.followUp).toMatch(/^Please come back on \d{1,2} \w+ \d{4}\.$/);
 
     const edited = await updateNote(doctorId, c.id, { ...approved.draftNote, advice: 'Changed' });
     expect(edited.status).toBe('draft');

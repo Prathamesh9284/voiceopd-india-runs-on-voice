@@ -26,6 +26,7 @@ describe('patient portal (no keys)', () => {
     await expect(verifyPhone(TOKEN, DEMO_PATIENT_DIGITS)).resolves.toBeTruthy();
     const view = await portalView(TOKEN);
     expect(view.explanation.text).toContain('Metformin');
+    expect(view.explanation.sections.medicines[0].name).toBe('Metformin 500 mg');
     expect(view.englishOnly).toBe(true);
   });
 

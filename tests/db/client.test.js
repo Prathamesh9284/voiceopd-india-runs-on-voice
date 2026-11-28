@@ -15,5 +15,6 @@ describe('database', () => {
     expect(consultation.status).toBe('sent');
     const explanation = await q.latestExplanation(consultation.id);
     expect(explanation.text).toContain('Metformin');
+    expect(explanation.sections.diagnosis).toBe('Type 2 diabetes, follow-up');
   });
 });

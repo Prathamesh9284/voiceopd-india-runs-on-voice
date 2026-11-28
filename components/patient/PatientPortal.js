@@ -3,6 +3,7 @@
 import { BookHeart, CircleAlert, Info, Loader2, MessageCircleQuestion, Mic, ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import ExplanationSections from '@/components/patient/ExplanationSections';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -149,7 +150,7 @@ export default function PatientPortal({ token, digitCount }) {
         </CardHeader>
         <CardContent className="space-y-4">
           <SpeakButton url={view.explanation.audioUrl} text={view.explanation.text} lang={lang} label={t(lang, 'patient.listen')} variant="default" />
-          <p className="leading-relaxed">{view.explanation.text}</p>
+          <ExplanationSections explanation={view.explanation} lang={lang} />
         </CardContent>
       </Card>
 
