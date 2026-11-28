@@ -1,12 +1,19 @@
+import { Geist } from 'next/font/google';
+import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
+const geist = Geist({ subsets: ['latin'] });
+
 export const metadata = { title: 'VoiceOPD', description: 'Doctor-approved voice explanations for patients' };
-export const viewport = { themeColor: '#0f766e', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#16a34a', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-slate-50 text-slate-900 antialiased">{children}</body>
+      <body className={`${geist.className} min-h-dvh bg-muted/40 antialiased`}>
+        {children}
+        <Toaster richColors position="top-center" />
+      </body>
     </html>
   );
 }

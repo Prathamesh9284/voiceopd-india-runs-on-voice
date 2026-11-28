@@ -1,4 +1,5 @@
-import { Badge, Card } from '@/components/ui';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { t } from '@/lib/i18n';
 import { providerStatus } from '@/lib/providers/registry';
 
@@ -8,24 +9,35 @@ export default function StatusPage() {
   const status = providerStatus();
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('en', 'status.title')}</h1>
-      {Object.entries(status).map(([kind, providers]) => (
-        <Card key={kind} className="space-y-2">
-          <h2 className="font-medium uppercase">{kind}</h2>
-          <ol className="space-y-1 text-sm">
-            {providers.map((p, index) => (
-              <li key={p.id} className="flex items-center justify-between">
-                <span>
-                  {index + 1}. {p.id}
-                </span>
-                <Badge tone={p.configured ? 'green' : 'slate'}>
-                  {p.configured ? t('en', 'status.configured') : t('en', 'status.notSet')}
-                </Badge>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      ))}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'status.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('en', 'status.subtitle')}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {Object.entries(status).map(([kind, providers]) => (
+          <Card key={kind}>
+            <CardHeader>
+              <CardTitle>{t('en', `status.kind.${kind}`)}</CardTitle>
+              <CardDescription>{t('en', 'status.order')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ol className="divide-y">
+                {providers.map((p, index) => (
+                  <li key={p.id} className="flex items-center justify-between py-2 text-sm">
+                    <span>
+                      <span className="mr-2 text-muted-foreground">{index + 1}.</span>
+                      {p.id}
+                    </span>
+                    <Badge variant={p.configured ? 'default' : 'outline'}>
+                      {p.configured ? t('en', 'status.configured') : t('en', 'status.notSet')}
+                    </Badge>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </>
   );
 }

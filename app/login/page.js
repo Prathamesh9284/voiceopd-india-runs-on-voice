@@ -1,8 +1,8 @@
+import { Mic } from 'lucide-react';
 import FallbackBanner from '@/components/FallbackBanner';
 import LoginForm from '@/components/LoginForm';
 import { getConfig } from '@/lib/config/app.config';
 import { getEnv } from '@/lib/config/env';
-import { t } from '@/lib/i18n';
 import { DEMO_PATIENT_DIGITS } from '@/seed/demo-data';
 
 export const dynamic = 'force-dynamic';
@@ -15,12 +15,13 @@ export default function LoginPage() {
   return (
     <>
       <FallbackBanner />
-      <main className="mx-auto max-w-sm space-y-4 p-6">
-        <div>
-          <h1 className="text-2xl font-bold text-teal-800">VoiceOPD</h1>
-          <p className="text-sm text-slate-600">{t('en', 'app.tagline')}</p>
+      <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-10">
+        <div className="flex items-center justify-center gap-2 text-lg font-semibold">
+          <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Mic className="size-5" />
+          </span>
+          VoiceOPD
         </div>
-        <h2 className="text-lg font-semibold">{t('en', 'login.title')}</h2>
         <LoginForm demo={demoHint} />
       </main>
     </>

@@ -1,26 +1,18 @@
-import Link from 'next/link';
-import LogoutButton from '@/components/doctor/LogoutButton';
+import { redirect } from 'next/navigation';
+import SiteHeader from '@/components/doctor/SiteHeader';
 import FallbackBanner from '@/components/FallbackBanner';
 import { requireDoctorPage } from '@/lib/auth/doctor';
-import { t } from '@/lib/i18n';
+import { getDoctorById } from '@/lib/db/queries';
 
 export default async function DoctorLayout({ children }) {
-  await requireDoctorPage();
+  const doctor = await getDoctorById(await requireDoctorPage());
+  // A valid session for a doctor that no longer exists (for example after a database reset).
+  if (!doctor) redirect('/login');
   return (
     <>
+      <SiteHeader doctor={doctor} />
       <FallbackBanner />
-      <header className="flex items-center justify-between bg-white px-4 py-3 shadow-sm">
-        <Link href="/patients" className="font-bold text-teal-800">
-          VoiceOPD
-        </Link>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/patients">{t('en', 'nav.patients')}</Link>
-          <Link href="/alerts">{t('en', 'nav.alerts')}</Link>
-          <Link href="/status">{t('en', 'nav.status')}</Link>
-          <LogoutButton />
-        </nav>
-      </header>
-      <main className="mx-auto max-w-2xl space-y-4 p-4">{children}</main>
+      <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6">{children}</main>
     </>
   );
 }

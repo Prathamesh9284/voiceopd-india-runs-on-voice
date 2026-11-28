@@ -14,7 +14,12 @@ export default async function PatientsPage() {
   const languages = speechLanguages().map((code) => ({ code, name: languageNames[code] ?? code }));
   return (
     <>
-      <h1 className="text-xl font-semibold">{t('en', 'patients.title')}</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'patients.title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('en', 'patients.subtitle')}</p>
+        </div>
+      </div>
       <AddPatientForm languages={languages} samples={SAMPLE_PATIENTS} />
       <PatientList patients={patients} languageNames={languageNames} />
     </>

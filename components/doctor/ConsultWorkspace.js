@@ -1,9 +1,16 @@
 'use client';
 
+import { CircleAlert, Copy, Info, Lock, MessageCircle, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
+import { toast } from 'sonner';
 import NoteEditor from '@/components/doctor/NoteEditor';
+import StatusBadge from '@/components/doctor/StatusBadge';
 import Recorder from '@/components/Recorder';
-import { Badge, Button, Card, ErrorText, STATUS_TONE } from '@/components/ui';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { api, inputForm } from '@/lib/client/api';
 import { fillTemplate } from '@/lib/domain/template';
 import { whatsappUrl } from '@/lib/domain/whatsapp';
@@ -14,20 +21,18 @@ const noSubscription = () => () => {};
 export default function ConsultWorkspace({ initial, patient, features, clinic }) {
   const [consultation, setConsultation] = useState(initial);
   const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
   // The share link needs the browser's origin; the server render has none.
   const origin = useSyncExternalStore(noSubscription, () => window.location.origin, () => '');
   const base = `/api/consultations/${consultation.id}`;
 
   // Runs a server action; on failure reloads the record so a "failed" state with Retry is shown.
-  async function run(kind, request) {
+  async function run(kind, request, successMessage) {
     setBusy(kind);
-    setError('');
     try {
       setConsultation(await request());
+      if (successMessage) toast.success(successMessage);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setConsultation(await api(base, { method: 'GET' }).catch(() => consultation));
     } finally {
       setBusy('');
@@ -37,90 +42,152 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
   const record = (input) => run('processing', () => api(`${base}/recording`, { form: inputForm(input) }));
   const link = `${origin}/p/${consultation.linkToken}`;
   const message = fillTemplate(clinic.whatsappMessage, { name: patient.name, clinic: clinic.name, link });
-  const markSent = () => api(`${base}/sent`).then(setConsultation).catch((err) => setError(err.message));
+  const markSent = () => api(`${base}/sent`).then(setConsultation).catch((err) => toast.error(err.message));
   const { processing, status, draftNote, approvedNote } = consultation;
   const needsRecording = processing === 'awaiting_audio' || (processing === 'failed' && !consultation.transcript && !consultation.audioRef);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t('en', 'consult.title', { name: patient.name })}</h1>
-        <Badge tone={STATUS_TONE[status]}>{t('en', `status.${status}`)}</Badge>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'consult.title', { name: patient.name })}</h1>
+        <StatusBadge status={status} />
       </div>
-      <ErrorText>{error}</ErrorText>
 
-      {busy === 'processing' && <Card>{t('en', 'consult.processing')}</Card>}
-
-      {needsRecording && busy !== 'processing' && <Recorder onRecorded={record} busy={Boolean(busy)} />}
-
-      {processing === 'failed' && !needsRecording && !busy && (
-        <Card className="space-y-2 bg-red-50">
-          <p>{t('en', 'consult.failed', { error: consultation.lastError })}</p>
-          <div className="flex gap-2">
-            <Button onClick={() => run('processing', () => api(`${base}/retry`))}>{t('en', 'consult.retry')}</Button>
-          </div>
-          <Recorder onRecorded={record} label={t('en', 'consult.recordAgain')} busy={Boolean(busy)} />
+      {busy === 'processing' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('en', 'consult.processing')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-2/3" />
+            <Skeleton className="h-20 w-full" />
+          </CardContent>
         </Card>
       )}
 
-      {processing === 'ready' && draftNote && (
-        <Card className="space-y-4">
-          {consultation.aiNotice === 'ai_mock' && <p className="rounded-lg bg-amber-50 p-2 text-sm">{t('en', 'consult.aiMock')}</p>}
-          {status === 'draft' && approvedNote && <p className="rounded-lg bg-amber-50 p-2 text-sm">{t('en', 'consult.pendingReapproval')}</p>}
-          <NoteEditor
-            key={JSON.stringify(draftNote)}
-            note={draftNote}
-            showIcd10={features.icd10}
-            busy={Boolean(busy)}
-            onSave={(note) => run('saving', () => api(`${base}/note`, { method: 'PATCH', json: { note } }))}
-          />
-          {features.voiceEdit && (
-            <div className="space-y-2 border-t pt-3">
-              <p className="text-sm font-medium">{t('en', 'consult.editByVoice')}</p>
-              <Recorder
-                label={t('en', 'consult.editByVoice')}
-                busy={Boolean(busy)}
-                onRecorded={(input) => run('editing', () => api(`${base}/voice-edit`, { form: inputForm(input) }))}
-              />
-            </div>
-          )}
-          {status === 'draft' && (
-            <Button className="w-full" disabled={Boolean(busy)} onClick={() => run('approving', () => api(`${base}/approve`))}>
-              {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
+      {needsRecording && busy !== 'processing' && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('en', 'consult.recordTitle')}</CardTitle>
+            <CardDescription>{t('en', 'consult.recordHint')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Recorder onRecorded={record} busy={Boolean(busy)} />
+          </CardContent>
+        </Card>
+      )}
+
+      {processing === 'failed' && !needsRecording && !busy && (
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertTitle>{t('en', 'consult.failedTitle')}</AlertTitle>
+          <AlertDescription className="space-y-3">
+            <p>{consultation.lastError}</p>
+            <Button variant="outline" onClick={() => run('processing', () => api(`${base}/retry`))}>
+              <RotateCcw />
+              {t('en', 'consult.retry')}
             </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {processing === 'ready' && draftNote && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('en', 'consult.noteTitle')}</CardTitle>
+            <CardDescription>{t('en', 'consult.noteHint')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {consultation.aiNotice === 'ai_mock' && (
+              <Alert>
+                <Info />
+                <AlertDescription>{t('en', 'consult.aiMock')}</AlertDescription>
+              </Alert>
+            )}
+            {status === 'draft' && approvedNote && (
+              <Alert>
+                <Info />
+                <AlertDescription>{t('en', 'consult.pendingReapproval')}</AlertDescription>
+              </Alert>
+            )}
+            <NoteEditor
+              key={JSON.stringify(draftNote)}
+              note={draftNote}
+              showIcd10={features.icd10}
+              busy={Boolean(busy)}
+              onSave={(note) => run('saving', () => api(`${base}/note`, { method: 'PATCH', json: { note } }), t('en', 'consult.saved'))}
+            />
+            {features.voiceEdit && (
+              <>
+                <Separator />
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">{t('en', 'consult.editByVoice')}</p>
+                  <p className="text-sm text-muted-foreground">{t('en', 'consult.editByVoiceHint')}</p>
+                  <Recorder
+                    size="sm"
+                    label={t('en', 'consult.editByVoice')}
+                    busy={Boolean(busy)}
+                    onRecorded={(input) => run('editing', () => api(`${base}/voice-edit`, { form: inputForm(input) }))}
+                  />
+                </div>
+              </>
+            )}
+          </CardContent>
+          {status === 'draft' && (
+            <CardFooter className="mt-2 border-t pt-6">
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={Boolean(busy)}
+                onClick={() => run('approving', () => api(`${base}/approve`), t('en', 'consult.approved'))}
+              >
+                <ShieldCheck />
+                {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
+              </Button>
+            </CardFooter>
           )}
         </Card>
       )}
 
       {status !== 'draft' && features.whatsappShare && (
-        <Card className="space-y-2">
-          <p className="font-medium">{t('en', 'consult.share')}</p>
-          <div className="flex flex-wrap gap-2">
-            <a href={whatsappUrl(patient.phone, message)} target="_blank" rel="noreferrer" onClick={markSent}>
-              <Button>{t('en', 'consult.whatsapp')}</Button>
-            </a>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('en', 'consult.share')}</CardTitle>
+            <CardDescription className="break-all">{link}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 sm:flex-row">
+            <Button asChild>
+              <a href={whatsappUrl(patient.phone, message)} target="_blank" rel="noreferrer" onClick={markSent}>
+                <MessageCircle />
+                {t('en', 'consult.whatsapp')}
+              </a>
+            </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               onClick={async () => {
                 await navigator.clipboard.writeText(link);
-                setCopied(true);
+                toast.success(t('en', 'consult.copied'));
                 markSent();
               }}
             >
-              {copied ? t('en', 'consult.copied') : t('en', 'consult.copyLink')}
+              <Copy />
+              {t('en', 'consult.copyLink')}
             </Button>
-          </div>
-          <p className="break-all text-xs text-slate-500">{link}</p>
+          </CardContent>
         </Card>
       )}
 
       {consultation.lockedAt && (
-        <Card className="space-y-2 bg-red-50">
-          <p>{t('en', 'consult.locked')}</p>
-          <Button variant="secondary" onClick={() => run('unlocking', () => api(`${base}/unlock`))}>
-            {t('en', 'consult.unlock')}
-          </Button>
-        </Card>
+        <Alert variant="destructive">
+          <Lock />
+          <AlertTitle>{t('en', 'consult.locked')}</AlertTitle>
+          <AlertDescription>
+            <Button variant="outline" onClick={() => run('unlocking', () => api(`${base}/unlock`))}>
+              {t('en', 'consult.unlock')}
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
     </div>
   );

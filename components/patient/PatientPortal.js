@@ -1,9 +1,16 @@
 'use client';
 
+import { BookHeart, CircleAlert, Info, Loader2, MessageCircleQuestion, Mic, ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
-import { Button, Card, ErrorText, inputClass } from '@/components/ui';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { api, inputForm } from '@/lib/client/api';
 import { t } from '@/lib/i18n';
 
@@ -12,11 +19,27 @@ async function fetchView(base) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
+const formatDate = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+function Shell({ children }) {
+  return (
+    <main className="mx-auto w-full max-w-lg space-y-4 px-4 py-6">
+      <div className="flex items-center gap-2 font-semibold">
+        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <Mic className="size-4" />
+        </span>
+        VoiceOPD
+      </div>
+      {children}
+    </main>
+  );
+}
+
 export default function PatientPortal({ token, digitCount }) {
   const [view, setView] = useState(null);
   const [needsVerify, setNeedsVerify] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [digits, setDigits] = useState('');
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [lastReply, setLastReply] = useState(null);
   const base = `/api/p/${token}`;
@@ -25,7 +48,7 @@ export default function PatientPortal({ token, digitCount }) {
   // Fetches outside React; state is only set in the callback (see effect below).
   function showResult({ status, data }) {
     if (status === 401) return setNeedsVerify(true);
-    if (status >= 400) return setError(data.error?.message ?? 'Something went wrong.');
+    if (status >= 400) return setLoadError(data.error?.message ?? 'Something went wrong.');
     setNeedsVerify(false);
     setView(data);
   }
@@ -37,24 +60,26 @@ export default function PatientPortal({ token, digitCount }) {
 
   async function verify(event) {
     event.preventDefault();
-    setError('');
+    setBusy('verify');
     try {
       await api(`${base}/verify`, { json: { digits } });
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
+      setDigits('');
+    } finally {
+      setBusy('');
     }
   }
 
   async function send(kind, input) {
     setBusy(kind);
-    setError('');
     try {
       const reply = await api(`${base}/${kind}`, { form: inputForm(input) });
       setLastReply(kind === 'ask' ? reply : { answerText: reply.message, outcome: reply.warning ? 'warning' : 'saved' });
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setBusy('');
     }
@@ -62,78 +87,138 @@ export default function PatientPortal({ token, digitCount }) {
 
   if (needsVerify) {
     return (
-      <main className="mx-auto max-w-sm space-y-4 p-6">
-        <h1 className="text-xl font-semibold">{t(lang, 'patient.verifyTitle')}</h1>
-        <form onSubmit={verify} className="space-y-3">
-          <p className="text-sm">{t(lang, 'patient.verifyHint', { count: digitCount })}</p>
-          <input className={`${inputClass} text-center text-2xl tracking-widest`} inputMode="numeric" maxLength={digitCount} value={digits} onChange={(e) => setDigits(e.target.value)} />
-          <ErrorText>{error}</ErrorText>
-          <Button type="submit" className="w-full">
-            {t(lang, 'patient.verify')}
-          </Button>
-        </form>
-      </main>
+      <Shell>
+        <Card>
+          <CardHeader className="text-center">
+            <CardTitle className="text-xl">{t(lang, 'patient.verifyTitle')}</CardTitle>
+            <CardDescription>{t(lang, 'patient.verifyHint', { count: digitCount })}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={verify} className="flex flex-col items-center gap-6">
+              <InputOTP autoFocus maxLength={digitCount} value={digits} onChange={setDigits} inputMode="numeric" pattern="^[0-9]*$">
+                <InputOTPGroup>
+                  {Array.from({ length: digitCount }, (_, index) => (
+                    <InputOTPSlot key={index} index={index} className="size-12 text-lg" />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              <Button type="submit" size="lg" className="w-full" disabled={digits.length !== digitCount || busy === 'verify'}>
+                {busy === 'verify' && <Loader2 className="animate-spin" />}
+                {t(lang, 'patient.verify')}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </Shell>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Shell>
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
+      </Shell>
     );
   }
 
   if (!view) {
     return (
-      <main className="p-6">
-        <ErrorText>{error}</ErrorText>
-      </main>
+      <Shell>
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </Shell>
     );
   }
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4">
-      <h1 className="text-xl font-semibold">{t(lang, 'patient.verifyTitle')}</h1>
-      {view.englishOnly && <p className="rounded-lg bg-amber-50 p-2 text-sm">{t('en', 'patient.englishOnly')}</p>}
+    <Shell>
+      {view.englishOnly && (
+        <Alert>
+          <Info />
+          <AlertDescription>{t('en', 'patient.englishOnly')}</AlertDescription>
+        </Alert>
+      )}
 
-      <Card className="space-y-3">
-        <SpeakButton url={view.explanation.audioUrl} text={view.explanation.text} lang={lang} label={t(lang, 'patient.listen')} />
-        <p className="leading-relaxed">{view.explanation.text}</p>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">{t(lang, 'patient.verifyTitle')}</CardTitle>
+          <CardDescription>{view.patientName}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <SpeakButton url={view.explanation.audioUrl} text={view.explanation.text} lang={lang} label={t(lang, 'patient.listen')} variant="default" />
+          <p className="leading-relaxed">{view.explanation.text}</p>
+        </CardContent>
       </Card>
 
-      <Card className="space-y-3">
-        <h2 className="font-semibold">{t(lang, 'patient.ask')}</h2>
-        <p className="text-sm text-slate-600">{t(lang, 'patient.askHint')}</p>
-        <Recorder lang={lang} label={t(lang, 'patient.ask')} busy={Boolean(busy)} onRecorded={(input) => send('ask', input)} />
-        {lastReply && (
-          <div className={`space-y-2 rounded-lg p-3 ${lastReply.outcome === 'warning' ? 'bg-red-50' : 'bg-slate-50'}`}>
-            <p>{lastReply.answerText}</p>
-            <SpeakButton url={lastReply.answerAudioUrl} text={lastReply.answerText} lang={lang} label={t(lang, 'patient.listen')} />
-          </div>
-        )}
-        {view.questions.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">{t(lang, 'patient.yourQuestions')}</h3>
-            {view.questions.map((q) => (
-              <div key={q.id} className="rounded-lg bg-slate-50 p-2 text-sm">
-                <p className="font-medium">“{q.text}”</p>
-                <p>{q.answerText}</p>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageCircleQuestion className="size-5 text-primary" />
+            {t(lang, 'patient.ask')}
+          </CardTitle>
+          <CardDescription>{t(lang, 'patient.askHint')}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Recorder lang={lang} label={t(lang, 'patient.ask')} busy={Boolean(busy)} onRecorded={(input) => send('ask', input)} />
+          {busy === 'ask' && <Skeleton className="h-16 w-full" />}
+          {lastReply && busy !== 'ask' && (
+            <Alert variant={lastReply.outcome === 'warning' ? 'destructive' : 'default'}>
+              {lastReply.outcome === 'warning' ? <ShieldAlert /> : <Info />}
+              <AlertDescription className="space-y-3">
+                <p className={lastReply.outcome === 'warning' ? 'text-destructive' : ''}>{lastReply.answerText}</p>
+                <SpeakButton url={lastReply.answerAudioUrl} text={lastReply.answerText} lang={lang} label={t(lang, 'patient.listen')} />
+              </AlertDescription>
+            </Alert>
+          )}
+          {view.questions.length > 0 && (
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium">{t(lang, 'patient.yourQuestions')}</h3>
+                {view.questions.map((q) => (
+                  <div key={q.id} className="space-y-1 text-sm">
+                    <p className="font-medium">“{q.text}”</p>
+                    <p className="text-muted-foreground">{q.answerText}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            </>
+          )}
+        </CardContent>
       </Card>
 
       {view.features.diary && (
-        <Card className="space-y-3">
-          <h2 className="font-semibold">{t(lang, 'patient.diary')}</h2>
-          <p className="text-sm text-slate-600">{t(lang, 'patient.diaryHint')}</p>
-          <Recorder lang={lang} label={t(lang, 'patient.diary')} busy={Boolean(busy)} onRecorded={(input) => send('diary', input)} />
-          <ul className="space-y-1 text-sm">
-            {view.diary.map((entry) => (
-              <li key={entry.id}>
-                <span className="text-slate-500">{new Date(entry.createdAt).toLocaleDateString('en-IN')}:</span> {entry.transcript}
-              </li>
-            ))}
-          </ul>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BookHeart className="size-5 text-primary" />
+              {t(lang, 'patient.diary')}
+            </CardTitle>
+            <CardDescription>{t(lang, 'patient.diaryHint')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Recorder lang={lang} label={t(lang, 'patient.diary')} busy={Boolean(busy)} onRecorded={(input) => send('diary', input)} />
+            {view.diary.length > 0 && (
+              <ul className="space-y-2 text-sm">
+                {view.diary.map((entry) => (
+                  <li key={entry.id} className="flex gap-3">
+                    <span className="w-14 shrink-0 text-muted-foreground">{formatDate(entry.createdAt)}</span>
+                    <span>{entry.transcript}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
         </Card>
       )}
 
-      <ErrorText>{error}</ErrorText>
-      <p className="rounded-lg bg-slate-100 p-3 text-sm">{t(lang, 'patient.notice')}</p>
-    </main>
+      <Alert>
+        <ShieldAlert />
+        <AlertDescription>{t(lang, 'patient.notice')}</AlertDescription>
+      </Alert>
+    </Shell>
   );
 }
