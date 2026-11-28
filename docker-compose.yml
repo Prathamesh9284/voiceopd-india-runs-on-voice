@@ -36,6 +36,9 @@ services:
 
   whisper:
     image: onerahmet/openai-whisper-asr-webservice:latest
+    # Published so an app run outside Docker (npm start) can use it via WHISPER_URL.
+    ports:
+      - "9100:9000"
     environment:
       ASR_ENGINE: faster_whisper
       ASR_MODEL: base.en
@@ -44,6 +47,9 @@ services:
 
   piper:
     image: ghcr.io/matatonic/openedai-speech-min:latest
+    # Published so an app run outside Docker (npm start) can use it via PIPER_URL.
+    ports:
+      - "8100:8000"
     volumes:
       - pipervoices:/app/voices
       - piperconfig:/app/config

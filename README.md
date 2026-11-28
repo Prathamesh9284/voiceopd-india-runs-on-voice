@@ -42,6 +42,7 @@ The **Status** page shows which services are active.
 
 ```bash
 npm install
+docker compose up -d whisper piper   # local speech-to-text (:9100) and voice (:8100)
 npm run dev      # http://localhost:3000, uses PGlite in ./data when DATABASE_URL is unset
 npm test         # unit tests for the safety pipeline and providers
 npm run smoke    # end-to-end check against a running server
