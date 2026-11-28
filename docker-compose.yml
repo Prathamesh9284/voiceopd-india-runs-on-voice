@@ -1,0 +1,56 @@
+# Starts VoiceOPD with no keys: local Postgres, local Whisper (speech-to-text)
+# and local Piper (English text-to-speech). Add real keys in an optional .env file.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://voiceopd:voiceopd@db:5432/voiceopd
+      WHISPER_URL: http://whisper:9000
+      PIPER_URL: http://piper:8000
+      DATA_DIR: /data
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    # The app deliberately does not wait for whisper/piper: if they are still
+    # downloading models, speech falls back to mock/browser voice.
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: voiceopd
+      POSTGRES_PASSWORD: voiceopd
+      POSTGRES_DB: voiceopd
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voiceopd"]
+      interval: 3s
+      retries: 20
+
+  whisper:
+    image: onerahmet/openai-whisper-asr-webservice:latest
+    environment:
+      ASR_ENGINE: faster_whisper
+      ASR_MODEL: base.en
+    volumes:
+      - whispercache:/root/.cache
+
+  piper:
+    image: ghcr.io/matatonic/openedai-speech-min:latest
+    volumes:
+      - pipervoices:/app/voices
+      - piperconfig:/app/config
+
+volumes:
+  appdata:
+  dbdata:
+  whispercache:
+  pipervoices:
+  piperconfig:
