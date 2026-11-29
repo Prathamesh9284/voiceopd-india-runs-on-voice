@@ -1,13 +1,30 @@
 'use client';
 
-import { Volume2 } from 'lucide-react';
+import { Loader2, Volume2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import VoiceWaveform from '@/components/VoiceWaveform';
 import { Button } from '@/components/ui/button';
 
 // Plays stored audio when there is some; otherwise the phone reads the text aloud.
-export default function SpeakButton({ url, text, lang, label, variant = 'outline' }) {
+// Shows a waveform-progress visual while audio plays (the signature motif).
+export default function SpeakButton({ url, text, lang, label, variant = 'outline', showWave = false }) {
+  const [state, setState] = useState('idle'); // idle | loading | playing | error
+  const [progress, setProgress] = useState(0);
+  const audioRef = useRef(null);
+
   function speak() {
     if (url) {
-      new Audio(url).play();
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      setState('loading');
+      audio.ontimeupdate = () => audio.duration && setProgress(audio.currentTime / audio.duration);
+      audio.onplaying = () => setState('playing');
+      audio.onended = () => {
+        setState('idle');
+        setProgress(0);
+      };
+      audio.onerror = () => setState('error');
+      audio.play().catch(() => setState('error'));
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
@@ -15,10 +32,15 @@ export default function SpeakButton({ url, text, lang, label, variant = 'outline
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
   }
+
   return (
-    <Button variant={variant} onClick={speak}>
-      <Volume2 />
-      {label}
-    </Button>
+    <div className="space-y-2">
+      <Button variant={variant} onClick={speak} disabled={state === 'loading'}>
+        {state === 'loading' ? <Loader2 className="animate-spin" /> : <Volume2 />}
+        {label}
+      </Button>
+      {showWave && url && <VoiceWaveform progress={state === 'playing' ? progress : 0} />}
+      {state === 'error' && <p className="text-sm text-destructive">{text}</p>}
+    </div>
   );
 }
