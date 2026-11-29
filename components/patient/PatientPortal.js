@@ -6,15 +6,16 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ExplanationSections from '@/components/patient/ExplanationSections';
 import PatientShell from '@/components/patient/PatientShell';
+import VerifyDigits from '@/components/patient/VerifyDigits';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, inputForm } from '@/lib/client/api';
+import { rememberVisit } from '@/lib/client/lastVisit';
 import { t } from '@/lib/i18n';
 
 async function fetchView(base) {
@@ -31,7 +32,6 @@ export default function PatientPortal({ token, digitCount }) {
   const [view, setView] = useState(null);
   const [needsVerify, setNeedsVerify] = useState(false);
   const [loadError, setLoadError] = useState('');
-  const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState('');
   const [lastReply, setLastReply] = useState(null);
   // A language preview the patient chose for the explanation only; it never changes the
@@ -55,19 +55,10 @@ export default function PatientPortal({ token, digitCount }) {
     fetchView(base).then(showResult);
   }, [base]);
 
-  async function verify(event) {
-    event.preventDefault();
-    setBusy('verify');
-    try {
-      await api(`${base}/verify`, { json: { digits } });
-      await load();
-    } catch (err) {
-      toast.error(err.message);
-      setDigits('');
-    } finally {
-      setBusy('');
-    }
-  }
+  // Once this link opens, "My visits" can ask for the digits against it.
+  useEffect(() => {
+    if (view) rememberVisit(token);
+  }, [view, token]);
 
   async function send(kind, input) {
     setBusy(kind);
@@ -100,27 +91,7 @@ export default function PatientPortal({ token, digitCount }) {
   if (needsVerify) {
     return (
       <PatientShell>
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl">{t(lang, 'patient.verifyTitle')}</CardTitle>
-            <CardDescription>{t(lang, 'patient.verifyHint', { count: digitCount })}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={verify} className="flex flex-col items-center gap-6">
-              <InputOTP autoFocus maxLength={digitCount} value={digits} onChange={setDigits} inputMode="numeric" pattern="^[0-9]*$">
-                <InputOTPGroup>
-                  {Array.from({ length: digitCount }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} className="size-12 text-lg" />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              <Button type="submit" size="lg" className="w-full" disabled={digits.length !== digitCount || busy === 'verify'}>
-                {busy === 'verify' && <Loader2 className="animate-spin" />}
-                {t(lang, 'patient.verify')}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <VerifyDigits token={token} digitCount={digitCount} lang={lang} title={t(lang, 'patient.verifyTitle')} onVerified={load} />
       </PatientShell>
     );
   }
