@@ -3,6 +3,7 @@
 import { BellRing, LayoutDashboard, Menu, Mic, Settings2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import PatientSearch from '@/components/doctor/PatientSearch';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,7 +56,7 @@ export default function SiteHeader({ doctor }) {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Mic className="size-4" />
@@ -66,6 +67,7 @@ export default function SiteHeader({ doctor }) {
         <nav className="hidden items-center gap-1 md:flex">{LINKS.map(navLink)}</nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <PatientSearch />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full" aria-label={doctor.name}>

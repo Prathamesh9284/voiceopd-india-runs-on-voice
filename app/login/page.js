@@ -1,4 +1,5 @@
 import { Mic } from 'lucide-react';
+import Link from 'next/link';
 import FallbackBanner from '@/components/FallbackBanner';
 import LoginForm from '@/components/LoginForm';
 import { getConfig } from '@/lib/config/app.config';
@@ -12,18 +13,43 @@ export default function LoginPage() {
   const demoHint = getEnv().demoLogin
     ? { email: demo.doctorEmail, password: demo.password, patientLink: `/p/${demo.patientLinkToken}`, patientDigits: DEMO_PATIENT_DIGITS }
     : null;
+
   return (
-    <>
-      <FallbackBanner />
-      <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-10">
-        <div className="flex items-center justify-center gap-2 text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Mic className="size-5" />
+    <div className="grid min-h-svh lg:grid-cols-2">
+      <div className="flex flex-col gap-4 p-6 md:p-10">
+        <Link href="/" className="flex items-center justify-center gap-2 font-semibold md:justify-start">
+          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Mic className="size-4" />
           </span>
-          <span className="font-display text-xl">VoiceOPD</span>
+          <span className="font-display text-lg">VoiceOPD</span>
+        </Link>
+        <FallbackBanner />
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-sm">
+            <LoginForm demo={demoHint} />
+          </div>
         </div>
-        <LoginForm demo={demoHint} />
-      </main>
-    </>
+      </div>
+
+      {/* Teal base shows through if the hero image is absent, so the panel is never an empty box. */}
+      <div className="relative hidden bg-primary lg:block">
+        {/* Plain <img> (not next/image) so a missing file degrades to the teal panel
+            instead of erroring. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/login-page-image.png"
+          alt="A doctor explaining instructions while a patient listens on her phone"
+          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.3]"
+        />
+        {/* Darkening wash at the bottom so the brand line stays legible over any image. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 p-10">
+          <p className="font-display text-2xl leading-snug text-white drop-shadow-sm">
+            From the doctor&rsquo;s voice to the patient&rsquo;s understanding.
+          </p>
+          <p className="mt-2 text-sm text-white/80 drop-shadow-sm">Voice-first care, in every Indian language.</p>
+        </div>
+      </div>
+    </div>
   );
 }
