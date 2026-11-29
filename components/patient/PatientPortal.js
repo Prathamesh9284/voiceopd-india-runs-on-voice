@@ -34,8 +34,13 @@ export default function PatientPortal({ token, digitCount }) {
   const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState('');
   const [lastReply, setLastReply] = useState(null);
+  // A language preview the patient chose for the explanation only; it never changes the
+  // canonical page language (view.language), which the clinic set and answers come back in.
+  const [preview, setPreview] = useState(null);
   const base = `/api/p/${token}`;
   const lang = view?.language ?? 'en';
+  const explanation = preview ?? view?.explanation;
+  const explanationLang = preview?.language ?? lang;
 
   // Fetches outside React; state is only set in the callback (see effect below).
   function showResult({ status, data }) {
@@ -78,12 +83,13 @@ export default function PatientPortal({ token, digitCount }) {
   }
 
   // Re-explains the approved note in the chosen language via the explain pipeline + TTS chain.
+  // Updates only the preview (the explanation card), not the canonical page language.
   async function switchLanguage(code) {
-    if (code === lang || busy) return;
+    if (code === explanationLang || busy) return;
     setBusy('lang');
     try {
       const next = await api(`${base}/explain`, { json: { language: code } });
-      setView((current) => ({ ...current, language: next.language, explanation: { text: next.text, sections: next.sections, audioUrl: next.audioUrl } }));
+      setPreview(next.language === lang ? null : next);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -171,13 +177,13 @@ export default function PatientPortal({ token, digitCount }) {
                   <Button
                     key={code}
                     type="button"
-                    variant={code === lang ? 'default' : 'outline'}
+                    variant={code === explanationLang ? 'default' : 'outline'}
                     size="sm"
                     className="font-deva"
                     disabled={Boolean(busy)}
                     onClick={() => switchLanguage(code)}
                   >
-                    {busy === 'lang' && code !== lang && <Loader2 className="animate-spin" />}
+                    {busy === 'lang' && code !== explanationLang && <Loader2 className="animate-spin" />}
                     {NATIVE_NAMES[code] ?? code}
                   </Button>
                 ))}
@@ -189,15 +195,15 @@ export default function PatientPortal({ token, digitCount }) {
           ) : (
             <>
               <SpeakButton
-                url={view.explanation.audioUrl}
-                text={view.explanation.text}
-                lang={lang}
+                url={explanation.audioUrl}
+                text={explanation.text}
+                lang={explanationLang}
                 label={t(lang, 'patient.listen')}
                 variant="default"
                 showWave
               />
               <div className="font-deva">
-                <ExplanationSections explanation={view.explanation} lang={lang} />
+                <ExplanationSections explanation={explanation} lang={explanationLang} />
               </div>
             </>
           )}

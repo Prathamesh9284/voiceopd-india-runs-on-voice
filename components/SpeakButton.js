@@ -14,12 +14,18 @@ export default function SpeakButton({ url, text, lang, label, variant = 'outline
 
   function speak() {
     if (url) {
+      // Stop any clip already playing so repeated taps replay instead of overlapping.
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       const audio = new Audio(url);
       audioRef.current = audio;
       setState('loading');
       audio.ontimeupdate = () => audio.duration && setProgress(audio.currentTime / audio.duration);
       audio.onplaying = () => setState('playing');
       audio.onended = () => {
+        audioRef.current = null;
         setState('idle');
         setProgress(0);
       };

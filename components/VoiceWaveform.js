@@ -15,6 +15,8 @@ export default function VoiceWaveform({ stream = null, progress = null, classNam
   useEffect(() => {
     if (!stream || reduceMotion()) return undefined;
     const audio = new AudioContext();
+    // Chrome's autoplay policy can hand back a suspended context; resume so the analyser runs.
+    audio.resume().catch(() => {});
     const analyser = audio.createAnalyser();
     analyser.fftSize = 64;
     audio.createMediaStreamSource(stream).connect(analyser);
