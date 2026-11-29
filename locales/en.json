@@ -68,6 +68,8 @@
   "consult.editByVoice": "Edit by voice",
   "consult.approve": "Approve and create patient explanation",
   "consult.approving": "Creating the patient explanation…",
+  "consult.approveConfirmTitle": "Share these instructions with the patient?",
+  "consult.approveConfirmBody": "The patient will be able to listen to this approved note. You can edit and re-approve later.",
   "consult.share": "Share with the patient",
   "consult.whatsapp": "Send on WhatsApp",
   "consult.copyLink": "Copy link",

@@ -8,6 +8,17 @@ import ProcessingStepper from '@/components/doctor/ProcessingStepper';
 import StatusBadge from '@/components/doctor/StatusBadge';
 import Recorder from '@/components/Recorder';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -134,15 +145,26 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
           </CardContent>
           {status === 'draft' && (
             <CardFooter className="mt-2 border-t pt-6">
-              <Button
-                size="lg"
-                className="w-full"
-                disabled={Boolean(busy)}
-                onClick={() => run('approving', () => api(`${base}/approve`), t('en', 'consult.approved'))}
-              >
-                <ShieldCheck />
-                {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="lg" className="w-full" disabled={Boolean(busy)}>
+                    <ShieldCheck />
+                    {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('en', 'consult.approveConfirmTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('en', 'consult.approveConfirmBody')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('en', 'common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => run('approving', () => api(`${base}/approve`), t('en', 'consult.approved'))}>
+                      {t('en', 'consult.approve')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardFooter>
           )}
         </Card>
