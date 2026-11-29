@@ -1,6 +1,9 @@
 {
   "app.tagline": "Doctor-approved voice explanations for patients",
   "nav.dashboard": "Dashboard",
+  "search.placeholder": "Search patients",
+  "search.clear": "Clear search",
+  "search.noResults": "No patients found.",
   "nav.patients": "Patients",
   "nav.alerts": "Alerts",
   "nav.status": "Status",
