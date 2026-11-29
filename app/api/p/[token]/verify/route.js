@@ -7,7 +7,6 @@ import { verifySchema } from '@/lib/schemas';
 export const POST = handle(async (req, { params }) => {
   const { token } = await params;
   const { digits } = await readJson(req, verifySchema);
-  await verifyPhone(token, digits);
-  await startPatientSession(token, isHttps(req));
+  await startPatientSession(await verifyPhone(token, digits), isHttps(req));
   return ok({ ok: true });
 });
