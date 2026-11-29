@@ -31,11 +31,12 @@ describe('ElevenLabs languages', () => {
     { model_id: 'eleven_multilingual_v2', languages: [{ language_id: 'en', name: 'English' }] },
     {
       model_id: 'eleven_v4',
+      // ElevenLabs lists alphabetically; the app keeps the allow-list order so English stays the default.
       languages: [
+        { language_id: 'as', name: 'Assamese' },
         { language_id: 'en', name: 'English' },
-        { language_id: 'hi', name: 'Hindi' },
-        { language_id: 'kn', name: 'Kannada' },
         { language_id: 'fr', name: 'French' },
+        { language_id: 'hi', name: 'Hindi' },
       ],
     },
   ];
@@ -45,13 +46,14 @@ describe('ElevenLabs languages', () => {
     clearLanguageCache();
   });
 
-  it('lists only the Indian languages of the configured model, fetched once', async () => {
+  it('lists only the Indian languages of the configured model, in allow-list order, fetched once', async () => {
     process.env.ELEVENLABS_API_KEY = 'real-key';
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(models)));
     vi.stubGlobal('fetch', fetchMock);
-    expect((await speechLanguages()).map((l) => l.code)).toEqual(['en', 'hi', 'kn']);
-    expect(await effectiveLanguage('kn')).toBe('kn');
-    expect(await languageName('kn')).toBe('Kannada');
+    expect((await speechLanguages()).map((l) => l.code)).toEqual(['en', 'hi', 'as']);
+    expect(await effectiveLanguage('as')).toBe('as');
+    expect(await effectiveLanguage('fr')).toBe('en');
+    expect(await languageName('as')).toBe('Assamese');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.elevenlabs.io/v1/models');
   });
