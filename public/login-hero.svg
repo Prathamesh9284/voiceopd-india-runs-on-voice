@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D7D6B"/>
+      <stop offset="0.55" stop-color="#0A5F52"/>
+      <stop offset="1" stop-color="#0F2E2A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#C9EDE4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#C9EDE4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <!-- Waveform motif -->
+  <g fill="#ffffff" opacity="0.9">
+    <rect x="250" y="470" width="14" height="60" rx="7"/>
+    <rect x="280" y="430" width="14" height="140" rx="7"/>
+    <rect x="310" y="390" width="14" height="220" rx="7"/>
+    <rect x="340" y="450" width="14" height="100" rx="7"/>
+    <rect x="370" y="410" width="14" height="180" rx="7"/>
+    <rect x="400" y="360" width="14" height="280" rx="7"/>
+    <rect x="430" y="420" width="14" height="160" rx="7"/>
+    <rect x="460" y="440" width="14" height="120" rx="7"/>
+    <rect x="490" y="400" width="14" height="200" rx="7"/>
+    <rect x="520" y="460" width="14" height="80" rx="7"/>
+    <rect x="550" y="470" width="14" height="60" rx="7"/>
+  </g>
+</svg>
