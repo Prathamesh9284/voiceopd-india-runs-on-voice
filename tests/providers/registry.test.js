@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { effectiveLanguage, fallbackNotices, speechLanguages } from '@/lib/providers/capabilities';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { effectiveLanguage, fallbackNotices, languageName, speechLanguages } from '@/lib/providers/capabilities';
+import { clearLanguageCache } from '@/lib/providers/tts/elevenlabs';
 import { chainFor } from '@/lib/providers/registry';
 import { fileUrl, putFile, readFile } from '@/lib/providers/storage';
 import { verifySignature } from '@/lib/providers/storage/local';
@@ -13,20 +14,52 @@ describe('registry with no keys', () => {
     expect(active('storage')).toEqual(['local']);
   });
 
-  it('limits speech to English and reports the fallbacks', () => {
-    expect(speechLanguages()).toEqual(['en']);
-    expect(effectiveLanguage('hi')).toBe('en');
+  it('limits speech to English and reports the fallbacks', async () => {
+    expect(await speechLanguages()).toEqual([{ code: 'en', name: 'English' }]);
+    expect(await effectiveLanguage('hi')).toBe('en');
     expect(fallbackNotices()).toEqual(['fallback.ai', 'fallback.speech', 'fallback.storage', 'fallback.db']);
-  });
-
-  it('offers ElevenLabs languages once its key is set', () => {
-    process.env.ELEVENLABS_API_KEY = 'real-key';
-    expect(effectiveLanguage('hi')).toBe('hi');
   });
 
   it('rejects an unknown provider id in config', () => {
     process.env.AI_PROVIDERS = 'nope';
     expect(() => chainFor('ai')).toThrow('Unknown ai provider "nope"');
+  });
+});
+
+describe('ElevenLabs languages', () => {
+  const models = [
+    { model_id: 'eleven_multilingual_v2', languages: [{ language_id: 'en', name: 'English' }] },
+    {
+      model_id: 'eleven_v4',
+      languages: [
+        { language_id: 'en', name: 'English' },
+        { language_id: 'hi', name: 'Hindi' },
+        { language_id: 'kn', name: 'Kannada' },
+      ],
+    },
+  ];
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearLanguageCache();
+  });
+
+  it('lists the languages of the configured model, fetched once', async () => {
+    process.env.ELEVENLABS_API_KEY = 'real-key';
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(models)));
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await speechLanguages()).map((l) => l.code)).toEqual(['en', 'hi', 'kn']);
+    expect(await effectiveLanguage('kn')).toBe('kn');
+    expect(await languageName('kn')).toBe('Kannada');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.elevenlabs.io/v1/models');
+  });
+
+  it('falls back to the configured list when ElevenLabs cannot be reached', async () => {
+    process.env.ELEVENLABS_API_KEY = 'real-key';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })));
+    expect((await speechLanguages()).map((l) => l.code)).toEqual(['en', 'hi', 'ta']);
+    expect(await languageName('ta')).toBe('Tamil');
   });
 });
 
