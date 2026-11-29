@@ -12,7 +12,7 @@ export default async function DoctorLayout({ children }) {
     <>
       <SiteHeader doctor={doctor} />
       <FallbackBanner />
-      <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">{children}</main>
     </>
   );
 }

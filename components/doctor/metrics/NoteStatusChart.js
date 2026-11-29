@@ -2,6 +2,7 @@
 
 import { Cell, Pie, PieChart } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import ChartEmpty from '@/components/doctor/metrics/ChartEmpty';
 
 const config = {
   draft: { label: 'Draft', color: 'var(--warning)' },
@@ -16,7 +17,7 @@ export default function NoteStatusChart({ status }) {
     { key: 'approved', value: status.approved },
     { key: 'sent', value: status.sent },
   ];
-  if (data.every((d) => d.value === 0)) return <p className="py-8 text-center text-sm text-muted-foreground">No notes yet.</p>;
+  if (data.every((d) => d.value === 0)) return <ChartEmpty>No notes yet.</ChartEmpty>;
   return (
     <ChartContainer config={config} className="mx-auto aspect-square h-[180px]">
       <PieChart>

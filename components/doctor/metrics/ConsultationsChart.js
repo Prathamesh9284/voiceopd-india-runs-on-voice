@@ -2,6 +2,7 @@
 
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import ChartEmpty from '@/components/doctor/metrics/ChartEmpty';
 
 const config = { count: { label: 'Consultations', color: 'var(--primary)' } };
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -9,7 +10,7 @@ const shortDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'num
 // Consultations per day over the selected range. `series` is [{ date, count }], oldest first.
 export default function ConsultationsChart({ series }) {
   const hasData = series.some((d) => d.count > 0);
-  if (!hasData) return <p className="py-8 text-center text-sm text-muted-foreground">No consultations in this range yet.</p>;
+  if (!hasData) return <ChartEmpty>No consultations in this range yet.</ChartEmpty>;
   return (
     <ChartContainer config={config} className="aspect-auto h-[180px] w-full">
       <AreaChart data={series} margin={{ left: 4, right: 4, top: 4 }}>
