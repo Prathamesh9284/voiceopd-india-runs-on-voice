@@ -1,0 +1,85 @@
+# Checks every pull request and every push to dev and main.
+# Flow: feature branch -> PR to dev -> PR from dev to main.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    name: Branch flow
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only dev may be merged into main
+        run: |
+          if [ "${{ github.head_ref }}" != "dev" ]; then
+            echo "::error::Pull requests to main must come from dev (this one is from '${{ github.head_ref }}'). Open it against dev instead."
+            exit 1
+          fi
+
+  quality:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker-smoke:
+    name: Docker keyless smoke
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Same start as the judges' run: docker compose with no .env and no keys.
+      # Whisper and Piper are skipped to keep CI fast; the smoke test types its input.
+      - name: Start app and database
+        run: docker compose up -d --build app db
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/login -o /dev/null && exit 0
+            sleep 2
+          done
+          echo "::error::The app did not start on port 3000"
+          exit 1
+      - name: Smoke test
+        run: npm run smoke
+      - name: App logs on failure
+        if: failure()
+        run: docker compose logs app db
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
