@@ -8,10 +8,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { requireDoctorPage } from '@/lib/auth/doctor';
+import { patientMetrics } from '@/lib/db/metrics';
 import { getPatient, listConsultations, nextVisitSummary } from '@/lib/db/queries';
+import { FOLLOWUP_BADGE } from '@/lib/domain/followupBadge';
 import { t } from '@/lib/i18n';
 import { languageName } from '@/lib/providers/capabilities';
 
+const formatDate = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const formatDateTime = (value) =>
   new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -20,11 +23,13 @@ export default async function PatientPage({ params }) {
   const doctorId = await requireDoctorPage();
   const patient = await getPatient(doctorId, id);
   if (!patient) notFound();
-  const [consultations, summary, language] = await Promise.all([
+  const [consultations, summary, language, metrics] = await Promise.all([
     listConsultations(doctorId, id),
     nextVisitSummary(doctorId, id),
     languageName(patient.language),
+    patientMetrics(id),
   ]);
+  const followUp = metrics.nextFollowUp;
 
   return (
     <>
@@ -42,6 +47,11 @@ export default async function PatientPage({ params }) {
             <span>{patient.phone}</span>
             <Badge variant="secondary">{language}</Badge>
             {patient.abhaNumber && <Badge variant="outline">ABHA {patient.abhaNumber}</Badge>}
+            {followUp && (
+              <Badge className={FOLLOWUP_BADGE[followUp.status].className}>
+                {t('en', FOLLOWUP_BADGE[followUp.status].label)} · {formatDate(followUp.date)}
+              </Badge>
+            )}
           </div>
         </div>
         <NewConsultationButton patientId={patient.id} />
