@@ -8,9 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { requireDoctorPage } from '@/lib/auth/doctor';
-import { getConfig } from '@/lib/config/app.config';
 import { getPatient, listConsultations, nextVisitSummary } from '@/lib/db/queries';
 import { t } from '@/lib/i18n';
+import { languageName } from '@/lib/providers/capabilities';
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -20,7 +20,11 @@ export default async function PatientPage({ params }) {
   const doctorId = await requireDoctorPage();
   const patient = await getPatient(doctorId, id);
   if (!patient) notFound();
-  const [consultations, summary] = await Promise.all([listConsultations(doctorId, id), nextVisitSummary(doctorId, id)]);
+  const [consultations, summary, language] = await Promise.all([
+    listConsultations(doctorId, id),
+    nextVisitSummary(doctorId, id),
+    languageName(patient.language),
+  ]);
 
   return (
     <>
@@ -36,7 +40,7 @@ export default async function PatientPage({ params }) {
           <h1 className="text-2xl font-semibold tracking-tight">{patient.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>{patient.phone}</span>
-            <Badge variant="secondary">{getConfig().languageNames[patient.language] ?? patient.language}</Badge>
+            <Badge variant="secondary">{language}</Badge>
             {patient.abhaNumber && <Badge variant="outline">ABHA {patient.abhaNumber}</Badge>}
           </div>
         </div>
