@@ -22,10 +22,13 @@ export default function MetricsSection({ initial, initialDays = 14 }) {
 
   async function changeRange(next) {
     if (next === days || loading) return;
-    setDays(next);
     setLoading(true);
     try {
-      setMetrics(await api(`/api/metrics?days=${next}`, { method: 'GET' }));
+      // Commit the range only after the data arrives, so a failed fetch leaves the toggle
+      // and the charts consistently on the previous range rather than showing stale data.
+      const data = await api(`/api/metrics?days=${next}`, { method: 'GET' });
+      setMetrics(data);
+      setDays(next);
     } catch (err) {
       toast.error(err.message);
     } finally {

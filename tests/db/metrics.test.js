@@ -25,6 +25,21 @@ describe('metrics', () => {
     }
   });
 
+  it('upcomingFollowUps excludes notes re-opened to draft (approvedNote kept but not in effect)', async () => {
+    const doctor = await q.findDoctorByEmail(DEMO.doctor.email);
+    const [patient] = await q.listPatients(doctor.id);
+    // A consultation pulled back to 'draft' for editing still carries approvedNote.
+    const draft = await q.insertConsultation({
+      doctorId: doctor.id,
+      patientId: patient.id,
+      status: 'draft',
+      approvedNote: { diagnosis: 'Edited again', followUpDate: '2026-12-31' },
+      linkToken: `test-draft-${Date.now()}`,
+    });
+    const rows = await upcomingFollowUps(doctor.id);
+    expect(rows.some((r) => r.consultationId === draft.id)).toBe(false);
+  });
+
   it('patientMetrics returns counts and next follow-up', async () => {
     const doctor = await q.findDoctorByEmail(DEMO.doctor.email);
     const [patient] = await q.listPatients(doctor.id);
