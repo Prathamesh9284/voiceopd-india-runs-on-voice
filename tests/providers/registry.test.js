@@ -35,6 +35,7 @@ describe('ElevenLabs languages', () => {
         { language_id: 'en', name: 'English' },
         { language_id: 'hi', name: 'Hindi' },
         { language_id: 'kn', name: 'Kannada' },
+        { language_id: 'fr', name: 'French' },
       ],
     },
   ];
@@ -44,7 +45,7 @@ describe('ElevenLabs languages', () => {
     clearLanguageCache();
   });
 
-  it('lists the languages of the configured model, fetched once', async () => {
+  it('lists only the Indian languages of the configured model, fetched once', async () => {
     process.env.ELEVENLABS_API_KEY = 'real-key';
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(models)));
     vi.stubGlobal('fetch', fetchMock);
