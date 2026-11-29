@@ -214,7 +214,12 @@ export default function PatientPortal({ token, digitCount }) {
         </CardHeader>
         <CardContent className="space-y-4">
           <Recorder lang={lang} label={t(lang, 'patient.ask')} busy={Boolean(busy)} onRecorded={(input) => send('ask', input)} />
-          {busy === 'ask' && <Skeleton className="h-16 w-full" />}
+          {busy === 'ask' && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="size-2 animate-pulse rounded-full bg-primary" />
+              {t(lang, 'patient.thinking')}
+            </p>
+          )}
           {lastReply && busy !== 'ask' && (
             <Alert variant={lastReply.outcome === 'warning' ? 'destructive' : 'default'}>
               {lastReply.outcome === 'warning' ? <ShieldAlert /> : <Info />}

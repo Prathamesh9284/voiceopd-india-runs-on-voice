@@ -63,7 +63,7 @@ export default function PatientHistory() {
     <PatientShell>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
+          <CardTitle className="flex items-center gap-2 font-display text-xl">
             <History className="size-5 text-primary" />
             {t(lang, 'patient.myVisits')}
           </CardTitle>

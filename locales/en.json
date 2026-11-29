@@ -108,6 +108,7 @@
   "patient.listen": "Listen",
   "patient.ask": "Ask a question",
   "patient.askHint": "Tap and speak your question.",
+  "patient.thinking": "Finding the answer in your instructions…",
   "patient.diary": "Health diary",
   "patient.diaryHint": "Tell your doctor how you are today.",
   "patient.diarySaved": "Saved for your doctor.",
