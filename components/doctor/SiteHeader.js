@@ -1,6 +1,6 @@
 'use client';
 
-import { BellRing, Menu, Mic, Settings2, Users } from 'lucide-react';
+import { BellRing, LayoutDashboard, Menu, Mic, Settings2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -18,6 +18,7 @@ import { api } from '@/lib/client/api';
 import { t } from '@/lib/i18n';
 
 const LINKS = [
+  { href: '/dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
   { href: '/patients', label: 'nav.patients', icon: Users },
   { href: '/alerts', label: 'nav.alerts', icon: BellRing },
   { href: '/status', label: 'nav.status', icon: Settings2 },
@@ -55,7 +56,7 @@ export default function SiteHeader({ doctor }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
-        <Link href="/patients" className="flex items-center gap-2 font-semibold">
+        <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Mic className="size-4" />
           </span>

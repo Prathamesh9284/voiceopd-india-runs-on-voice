@@ -20,7 +20,7 @@ export default function LoginPage() {
           <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Mic className="size-5" />
           </span>
-          VoiceOPD
+          <span className="font-display text-xl">VoiceOPD</span>
         </div>
         <LoginForm demo={demoHint} />
       </main>

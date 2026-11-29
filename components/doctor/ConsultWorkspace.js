@@ -4,13 +4,24 @@ import { CircleAlert, Copy, Info, Lock, MessageCircle, RotateCcw, ShieldCheck } 
 import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import NoteEditor from '@/components/doctor/NoteEditor';
+import ProcessingStepper from '@/components/doctor/ProcessingStepper';
 import StatusBadge from '@/components/doctor/StatusBadge';
 import Recorder from '@/components/Recorder';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import { api, inputForm } from '@/lib/client/api';
 import { fillTemplate } from '@/lib/domain/template';
 import { whatsappUrl } from '@/lib/domain/whatsapp';
@@ -49,7 +60,7 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'consult.title', { name: patient.name })}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{t('en', 'consult.title', { name: patient.name })}</h1>
         <StatusBadge status={status} />
       </div>
 
@@ -58,10 +69,8 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
           <CardHeader>
             <CardTitle>{t('en', 'consult.processing')}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-2/3" />
-            <Skeleton className="h-20 w-full" />
+          <CardContent>
+            <ProcessingStepper processing={processing === 'awaiting_audio' ? 'recorded' : processing} />
           </CardContent>
         </Card>
       )}
@@ -136,15 +145,26 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
           </CardContent>
           {status === 'draft' && (
             <CardFooter className="mt-2 border-t pt-6">
-              <Button
-                size="lg"
-                className="w-full"
-                disabled={Boolean(busy)}
-                onClick={() => run('approving', () => api(`${base}/approve`), t('en', 'consult.approved'))}
-              >
-                <ShieldCheck />
-                {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="lg" className="w-full" disabled={Boolean(busy)}>
+                    <ShieldCheck />
+                    {busy === 'approving' ? t('en', 'consult.approving') : t('en', 'consult.approve')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('en', 'consult.approveConfirmTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('en', 'consult.approveConfirmBody')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('en', 'common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => run('approving', () => api(`${base}/approve`), t('en', 'consult.approved'))}>
+                      {t('en', 'consult.approve')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardFooter>
           )}
         </Card>

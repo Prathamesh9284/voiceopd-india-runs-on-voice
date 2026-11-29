@@ -55,7 +55,12 @@ export default function NoteEditor({ note, showIcd10, onSave, busy }) {
                   <Label htmlFor={`m${index}-${key}`} className="text-xs text-muted-foreground">
                     {t('en', label)}
                   </Label>
-                  <Input id={`m${index}-${key}`} value={medicine[key]} onChange={(e) => setMedicine(index, key, e.target.value)} />
+                  <Input
+                    id={`m${index}-${key}`}
+                    value={medicine[key]}
+                    placeholder={key === 'name' ? undefined : t('en', 'note.notSpecified')}
+                    onChange={(e) => setMedicine(index, key, e.target.value)}
+                  />
                 </div>
               ))}
               <div className="sm:col-span-2 lg:col-span-4">

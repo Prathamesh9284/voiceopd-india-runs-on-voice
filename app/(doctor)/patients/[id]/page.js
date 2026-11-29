@@ -37,7 +37,7 @@ export default async function PatientPage({ params }) {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{patient.name}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">{patient.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>{patient.phone}</span>
             <Badge variant="secondary">{language}</Badge>

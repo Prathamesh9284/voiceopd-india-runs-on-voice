@@ -13,7 +13,7 @@ export default async function PatientsPage() {
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'patients.title')}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">{t('en', 'patients.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('en', 'patients.subtitle')}</p>
         </div>
       </div>
