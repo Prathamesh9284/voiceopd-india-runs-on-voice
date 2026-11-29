@@ -41,4 +41,20 @@ describe('patient explanation', () => {
     expect(first.explanation.audioUrl).toBeTruthy();
     expect(voiceCalls()).toBe(1);
   });
+
+  it('ignores explanations added after approval, such as an old patient-side language switch', async () => {
+    const consultation = await q.getConsultationByToken(DEMO.patientLinkToken);
+    await q.insertExplanation({
+      consultationId: consultation.id,
+      language: 'hi',
+      text: 'नमस्ते',
+      sections: null,
+      audioRef: null,
+      approvedAt: consultation.approvedAt,
+    });
+    const phone = phoneKey(DEMO.patients.find((p) => p.key === 'diabetes').phone);
+    const view = await portalView(DEMO.patientLinkToken, phone);
+    expect(view.language).toBe('en');
+    expect(view.explanation.text).toContain('Metformin');
+  });
 });
