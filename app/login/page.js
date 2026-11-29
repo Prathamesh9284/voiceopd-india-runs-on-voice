@@ -33,13 +33,12 @@ export default function LoginPage() {
 
       {/* Teal base shows through if the hero image is absent, so the panel is never an empty box. */}
       <div className="relative hidden bg-primary lg:block">
-        {/* Branded SVG placeholder. To use your AI image: drop login-hero.jpg into /public and
-            change the src below to "/login-hero.jpg". Plain <img> (not next/image) so a missing
-            file degrades to the teal panel instead of erroring. */}
+        {/* Plain <img> (not next/image) so a missing file degrades to the teal panel
+            instead of erroring. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/login-hero.svg"
-          alt="VoiceOPD — voice-first care in every Indian language"
+          src="/login-page-image.png"
+          alt="A doctor explaining instructions while a patient listens on her phone"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.3]"
         />
         {/* Darkening wash at the bottom so the brand line stays legible over any image. */}
