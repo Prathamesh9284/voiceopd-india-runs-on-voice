@@ -60,7 +60,7 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'consult.title', { name: patient.name })}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{t('en', 'consult.title', { name: patient.name })}</h1>
         <StatusBadge status={status} />
       </div>
 

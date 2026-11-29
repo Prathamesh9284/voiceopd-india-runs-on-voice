@@ -10,7 +10,7 @@ export default function StatusPage() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'status.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{t('en', 'status.title')}</h1>
         <p className="text-sm text-muted-foreground">{t('en', 'status.subtitle')}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
