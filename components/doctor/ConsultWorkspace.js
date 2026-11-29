@@ -4,13 +4,13 @@ import { CircleAlert, Copy, Info, Lock, MessageCircle, RotateCcw, ShieldCheck } 
 import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import NoteEditor from '@/components/doctor/NoteEditor';
+import ProcessingStepper from '@/components/doctor/ProcessingStepper';
 import StatusBadge from '@/components/doctor/StatusBadge';
 import Recorder from '@/components/Recorder';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import { api, inputForm } from '@/lib/client/api';
 import { fillTemplate } from '@/lib/domain/template';
 import { whatsappUrl } from '@/lib/domain/whatsapp';
@@ -58,10 +58,8 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
           <CardHeader>
             <CardTitle>{t('en', 'consult.processing')}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-2/3" />
-            <Skeleton className="h-20 w-full" />
+          <CardContent>
+            <ProcessingStepper processing={processing === 'awaiting_audio' ? 'recorded' : processing} />
           </CardContent>
         </Card>
       )}
