@@ -1,8 +1,9 @@
 'use client';
 
 import { Keyboard, Mic, Square } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import VoiceWaveform from '@/components/VoiceWaveform';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/lib/i18n';
@@ -14,8 +15,16 @@ export default function Recorder({ lang = 'en', onRecorded, busy = false, label,
   const [recording, setRecording] = useState(false);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState('');
+  const [stream, setStream] = useState(null);
+  const [seconds, setSeconds] = useState(0);
   const recorder = useRef(null);
   const wakeLock = useRef(null);
+
+  useEffect(() => {
+    if (!recording) return undefined;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [recording]);
 
   async function start() {
     try {
@@ -27,12 +36,15 @@ export default function Recorder({ lang = 'en', onRecorded, busy = false, label,
       media.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
         wakeLock.current?.release().catch(() => {});
+        setStream(null);
+        setSeconds(0);
         setRecording(false);
         onRecorded({ audio: new Blob(chunks, { type: media.mimeType || 'audio/webm' }) });
       };
       media.start();
       recorder.current = media;
       wakeLock.current = await navigator.wakeLock?.request('screen').catch(() => null);
+      setStream(stream);
       setRecording(true);
     } catch {
       toast.error(t(lang, 'recorder.micError'));
@@ -63,10 +75,13 @@ export default function Recorder({ lang = 'en', onRecorded, busy = false, label,
         </Button>
       )}
       {recording && (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <span className="size-2 animate-pulse rounded-full bg-destructive" />
-          {t(lang, 'consult.recording')}
-        </p>
+        <div className="space-y-2 rounded-lg border bg-card p-3">
+          <VoiceWaveform stream={stream} />
+          <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <span className="size-2 animate-pulse rounded-full bg-destructive" />
+            {t(lang, 'consult.recording')} · {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+          </p>
+        </div>
       )}
       {typing ? (
         <form onSubmit={submitText} className="space-y-2">

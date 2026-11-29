@@ -15,7 +15,7 @@ export default async function AlertsPage() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('en', 'alerts.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{t('en', 'alerts.title')}</h1>
         <p className="text-sm text-muted-foreground">{t('en', 'alerts.subtitle')}</p>
       </div>
       {!rows.length && (
@@ -25,14 +25,19 @@ export default async function AlertsPage() {
       )}
       <div className="space-y-3">
         {rows.map(({ alert, patientName, patientId }) => (
-          <Card key={alert.id} className="py-4">
+          <Card key={alert.id} className={`py-4 ${alert.acknowledgedAt ? '' : 'border-l-4 border-l-[color:var(--warning)]'}`}>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-3">
-                <CircleAlert className={`mt-0.5 size-5 shrink-0 ${alert.acknowledgedAt ? 'text-muted-foreground' : 'text-destructive'}`} />
+                <CircleAlert className={`mt-0.5 size-5 shrink-0 ${alert.acknowledgedAt ? 'text-muted-foreground' : 'text-[color:var(--warning)]'}`} />
                 <div className="space-y-1">
-                  <Link href={`/patients/${patientId}`} className="font-medium hover:text-primary">
-                    {patientName}
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Link href={`/patients/${patientId}`} className="font-medium hover:text-primary">
+                      {patientName}
+                    </Link>
+                    {!alert.acknowledgedAt && (
+                      <Badge className="bg-[color:var(--warning)] text-[color:var(--warning-foreground)]">{t('en', 'alerts.needsReview')}</Badge>
+                    )}
+                  </div>
                   <p className="text-sm">{alert.reason}</p>
                   <p className="text-xs text-muted-foreground">{formatDateTime(alert.createdAt)}</p>
                 </div>

@@ -34,7 +34,7 @@ export default function LoginForm({ demo }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">{t('en', 'login.title')}</CardTitle>
+        <CardTitle className="font-display text-xl">{t('en', 'login.title')}</CardTitle>
         <CardDescription>{t('en', 'app.tagline')}</CardDescription>
       </CardHeader>
       <form onSubmit={submit}>
