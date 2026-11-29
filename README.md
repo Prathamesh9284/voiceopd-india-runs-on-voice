@@ -12,8 +12,9 @@ docker compose up --build
 
 Open http://localhost:3000 and sign in with the demo account shown on the sign-in page:
 
-- Doctor: `doctor@demo.voiceopd` / `demo1234`
+- Doctor: `doctor@demo.voiceopd` / `demo1234` (a second doctor: `doctor2@demo.voiceopd` / `demo1234`)
 - Patient view: http://localhost:3000/p/demo-patient-link, digits `3210`
+- Patient's visits across both doctors: http://localhost:3000/p (after entering the digits once)
 
 Without keys the app runs in **demo mode**: local Postgres, local Whisper (speech-to-text) and local Piper (English voice), with a template note builder in place of AI. A banner lists what is limited. The Whisper and Piper containers download their models on first start; until then, speech uses sample input and the phone's own voice. Every voice step also has **Type instead**.
 
