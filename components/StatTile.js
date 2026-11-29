@@ -12,7 +12,7 @@ const TONES = {
 export default function StatTile({ value, label, icon: Icon, tone = 'default' }) {
   const styles = TONES[tone] ?? TONES.default;
   return (
-    <Card className="gap-0 py-0 transition-shadow hover:shadow-sm">
+    <Card className="gap-0 py-0">
       <CardContent className="flex items-center gap-3 px-4 py-4">
         {Icon && (
           <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${styles.chip}`}>

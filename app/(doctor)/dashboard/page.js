@@ -40,6 +40,8 @@ export default async function DashboardPage() {
 
       <MetricsSection initial={metrics} initialDays={DEFAULT_DAYS} />
 
+      <h2 className="pt-2 text-sm font-medium text-muted-foreground">{t('en', 'dashboard.todaysWork')}</h2>
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>

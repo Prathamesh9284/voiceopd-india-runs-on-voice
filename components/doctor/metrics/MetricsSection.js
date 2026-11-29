@@ -19,7 +19,7 @@ const RANGES = [7, 14, 30];
 // One chart card: icon + title header, with a skeleton while the range reloads.
 function ChartCard({ icon: Icon, title, loading, children }) {
   return (
-    <Card className="transition-shadow hover:shadow-sm">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon className="size-4 text-primary" />

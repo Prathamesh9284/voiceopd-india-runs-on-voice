@@ -22,6 +22,7 @@
   "dashboard.totalPatients": "Total patients",
   "dashboard.thisWeek": "Consultations this week",
   "dashboard.metrics": "Overview",
+  "dashboard.todaysWork": "Today's work",
   "dashboard.consultationsOverTime": "Consultations over time",
   "dashboard.noteStatus": "Note status",
   "dashboard.languageMix": "Patient language mix",
