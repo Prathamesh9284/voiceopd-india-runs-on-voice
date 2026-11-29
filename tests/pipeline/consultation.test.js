@@ -47,7 +47,7 @@ describe('consultation pipeline (no keys)', () => {
     await receiveRecording(doctorId, c.id, { text: DEMO.feverTranscript });
     const approved = await approve(doctorId, c.id);
     expect(approved.status).toBe('approved');
-    const explanation = await q.latestExplanation(c.id);
+    const explanation = await q.approvedExplanation(approved);
     expect(explanation.language).toBe('en');
     expect(explanation.text).toContain('Paracetamol');
     expect(explanation.sections.diagnosis).toBe('Viral fever');
