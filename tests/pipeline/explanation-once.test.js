@@ -9,7 +9,7 @@ import { DEMO } from '@/seed/demo-data';
 const NOTE = {
   diagnosis: 'Viral fever',
   icd10: ['B34.9'],
-  medicines: [{ name: 'Paracetamol 650 mg', dose: '', timing: 'twice a day after food', duration: '3 days' }],
+  medicines: [{ name: 'Paracetamol 650 mg', dose: '1 tablet', morning: true, night: true, afterFood: true, days: '3' }],
   advice: 'Rest.',
   warningSigns: ['breathless'],
   followUpDate: '',

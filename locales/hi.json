@@ -18,6 +18,14 @@
   "patient.savedForDoctor": "आपके डॉक्टर के लिए सहेज लिया गया। वे अगली मुलाक़ात में जवाब देंगे।",
   "patient.diagnosis": "निदान",
   "patient.medicines": "दवाइयाँ",
+  "patient.morning": "सुबह",
+  "patient.noon": "दोपहर",
+  "patient.evening": "शाम",
+  "patient.night": "रात",
+  "patient.beforeFood": "खाने से पहले",
+  "patient.afterFood": "खाने के बाद",
+  "patient.days": "दिन",
+  "patient.asNeeded": "ज़रूरत होने पर ही",
   "patient.advice": "सलाह",
   "patient.warningSigns": "इनमें से कुछ भी हो तो तुरंत डॉक्टर को दिखाएँ"
 }

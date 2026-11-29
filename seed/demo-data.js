@@ -18,7 +18,7 @@ export const DEMO = {
   feverNote: () => ({
     diagnosis: 'Viral fever',
     icd10: ['B34.9'],
-    medicines: [{ name: 'Paracetamol 650 mg', dose: '1 tablet', timing: 'twice a day after food', duration: '3 days' }],
+    medicines: [{ name: 'Paracetamol 650 mg', dose: '1 tablet', morning: true, night: true, afterFood: true, days: '3' }],
     advice: 'Drink plenty of water and rest.',
     warningSigns: ['fever above 102', 'breathless'],
     followUpDate: inDays(3),
@@ -30,7 +30,7 @@ export const DEMO = {
   diabetesNote: () => ({
     diagnosis: 'Type 2 diabetes, follow-up',
     icd10: ['E11.9'],
-    medicines: [{ name: 'Metformin 500 mg', dose: '1 tablet', timing: 'morning and night after food', duration: '1 month' }],
+    medicines: [{ name: 'Metformin 500 mg', dose: '1 tablet', morning: true, night: true, afterFood: true, days: '30' }],
     advice: 'Avoid sweets and sugary drinks. Walk for 30 minutes every day.',
     warningSigns: ['sugar below 70', 'dizzy'],
     followUpDate: inDays(30),
@@ -50,7 +50,7 @@ export const DEMO = {
       note: {
         diagnosis: 'Type 2 diabetes, new diagnosis',
         icd10: ['E11.9'],
-        medicines: [{ name: 'Metformin 500 mg', dose: '1 tablet', timing: 'at night after food', duration: '1 month' }],
+        medicines: [{ name: 'Metformin 500 mg', dose: '1 tablet', night: true, afterFood: true, days: '30' }],
         advice: 'Cut down on sweets and sugary drinks.',
         warningSigns: ['sugar below 70'],
         followUpDate: inDays(0),
@@ -64,7 +64,7 @@ export const DEMO = {
       note: {
         diagnosis: 'Allergic rhinitis',
         icd10: ['J30.9'],
-        medicines: [{ name: 'Cetirizine 10 mg', dose: '1 tablet', timing: 'at night', duration: '5 days' }],
+        medicines: [{ name: 'Cetirizine 10 mg', dose: '1 tablet', night: true, days: '5' }],
         advice: 'Avoid dust and keep windows closed in the morning.',
         warningSigns: ['difficulty breathing'],
         followUpDate: null,

@@ -1,6 +1,8 @@
 import { CalendarCheck, Lightbulb, Pill, ShieldAlert, Stethoscope } from 'lucide-react';
+import DoseChart from '@/components/patient/DoseChart';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
+import { hasSchedule } from '@/lib/domain/explanation';
 import { t } from '@/lib/i18n';
 
 function Section({ icon: Icon, title, children }) {
@@ -17,7 +19,7 @@ function Section({ icon: Icon, title, children }) {
 
 // Explanations approved before sections existed only have the spoken text.
 export default function ExplanationSections({ explanation, lang }) {
-  const { sections, text } = explanation;
+  const { sections, text, schedule = [] } = explanation;
   if (!sections) return <p className="leading-relaxed">{text}</p>;
 
   return (
@@ -32,9 +34,12 @@ export default function ExplanationSections({ explanation, lang }) {
         <Section icon={Pill} title={t(lang, 'patient.medicines')}>
           <ul className="divide-y rounded-md border">
             {sections.medicines.map((m, index) => (
-              <li key={index} className="space-y-0.5 p-3">
-                <p className="font-medium">{m.name}</p>
-                {m.instructions && <p className="text-sm text-muted-foreground">{m.instructions}</p>}
+              <li key={index} className="space-y-2 p-3">
+                <div className="space-y-0.5">
+                  <p className="font-medium">{m.name}</p>
+                  {m.instructions && <p className="text-sm text-muted-foreground">{m.instructions}</p>}
+                </div>
+                {schedule[index] && hasSchedule(schedule[index]) && <DoseChart medicine={schedule[index]} lang={lang} />}
               </li>
             ))}
           </ul>
