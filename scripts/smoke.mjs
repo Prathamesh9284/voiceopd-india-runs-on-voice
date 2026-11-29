@@ -49,6 +49,10 @@ await call(`/api/p/${consultation.linkToken}/verify`, { json: { digits: patient.
 const view = await call(`/api/p/${consultation.linkToken}`, { method: 'GET' });
 check(view.explanation.text.length > 0, 'patient sees the explanation');
 
+const history = await call('/api/p/history', { method: 'GET' });
+const visitTokens = history.doctors.flatMap((d) => d.visits.map((v) => v.token));
+check(visitTokens.includes(consultation.linkToken), 'the visit is listed in My visits');
+
 const warning = await call(`/api/p/${consultation.linkToken}/ask`, { form: typed('I have chest pain') });
 check(warning.outcome === 'warning', 'warning sign triggers the seek-care reply');
 

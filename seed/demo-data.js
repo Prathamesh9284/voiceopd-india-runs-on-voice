@@ -1,8 +1,10 @@
 // Demo content for keyless runs and judges. Edit freely; it is only loaded into an empty database.
-const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const daysFromNow = (n) => new Date(Date.now() + n * 86400000);
+const inDays = (n) => daysFromNow(n).toISOString().slice(0, 10);
 
 export const DEMO = {
   doctor: { name: 'Dr. Asha Rao', email: 'doctor@demo.voiceopd', password: 'demo1234' },
+  secondDoctor: { name: 'Dr. Vikram Shah', email: 'doctor2@demo.voiceopd', password: 'demo1234' },
   patientLinkToken: 'demo-patient-link',
   patients: [
     { key: 'fever', name: 'Ramesh Kumar', phone: '9123456789', language: 'hi', abhaNumber: '' },
@@ -38,6 +40,37 @@ export const DEMO = {
     { transcript: 'I missed the night tablet yesterday.', summary: 'Missed the night dose yesterday.', flags: { missedDose: true, worsening: false } },
   ],
   pendingQuestion: 'Can I eat rice at night?',
+  // Earlier visits for the diabetes patient, so "My visits" shows two doctors.
+  pastVisits: () => [
+    {
+      doctor: 'doctor',
+      linkToken: 'demo-history-asha',
+      visitedAt: daysFromNow(-30),
+      transcript: 'Doctor: Your sugar is high; this is type 2 diabetes. Start metformin 500 at night after food for one month. Cut down on sweets. See me in one month.',
+      note: {
+        diagnosis: 'Type 2 diabetes, new diagnosis',
+        icd10: ['E11.9'],
+        medicines: [{ name: 'Metformin 500 mg', dose: '1 tablet', timing: 'at night after food', duration: '1 month' }],
+        advice: 'Cut down on sweets and sugary drinks.',
+        warningSigns: ['sugar below 70'],
+        followUpDate: inDays(0),
+      },
+    },
+    {
+      doctor: 'secondDoctor',
+      linkToken: 'demo-history-vikram',
+      visitedAt: daysFromNow(-75),
+      transcript: 'Doctor: Sneezing and a runny nose every morning is allergic rhinitis. Take cetirizine 10 at night for five days. Avoid dust.',
+      note: {
+        diagnosis: 'Allergic rhinitis',
+        icd10: ['J30.9'],
+        medicines: [{ name: 'Cetirizine 10 mg', dose: '1 tablet', timing: 'at night', duration: '5 days' }],
+        advice: 'Avoid dust and keep windows closed in the morning.',
+        warningSigns: ['difficulty breathing'],
+        followUpDate: null,
+      },
+    },
+  ],
 };
 
 export const DEMO_PATIENT_DIGITS = DEMO.patients.find((p) => p.key === 'diabetes').phone.slice(-4);

@@ -1,9 +1,11 @@
 'use client';
 
-import { BookHeart, CircleAlert, Info, Loader2, MessageCircleQuestion, Mic, ShieldAlert } from 'lucide-react';
+import { BookHeart, CircleAlert, History, Info, Loader2, MessageCircleQuestion, ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ExplanationSections from '@/components/patient/ExplanationSections';
+import PatientShell from '@/components/patient/PatientShell';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -21,20 +23,6 @@ async function fetchView(base) {
 }
 
 const formatDate = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-
-function Shell({ children }) {
-  return (
-    <main className="mx-auto w-full max-w-lg space-y-4 px-4 py-6">
-      <div className="flex items-center gap-2 font-semibold">
-        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <Mic className="size-4" />
-        </span>
-        VoiceOPD
-      </div>
-      {children}
-    </main>
-  );
-}
 
 export default function PatientPortal({ token, digitCount }) {
   const [view, setView] = useState(null);
@@ -88,7 +76,7 @@ export default function PatientPortal({ token, digitCount }) {
 
   if (needsVerify) {
     return (
-      <Shell>
+      <PatientShell>
         <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-xl">{t(lang, 'patient.verifyTitle')}</CardTitle>
@@ -110,32 +98,41 @@ export default function PatientPortal({ token, digitCount }) {
             </form>
           </CardContent>
         </Card>
-      </Shell>
+      </PatientShell>
     );
   }
 
   if (loadError) {
     return (
-      <Shell>
+      <PatientShell>
         <Alert variant="destructive">
           <CircleAlert />
           <AlertDescription>{loadError}</AlertDescription>
         </Alert>
-      </Shell>
+      </PatientShell>
     );
   }
 
   if (!view) {
     return (
-      <Shell>
+      <PatientShell>
         <Skeleton className="h-40 w-full" />
         <Skeleton className="h-32 w-full" />
-      </Shell>
+      </PatientShell>
     );
   }
 
+  const myVisits = (
+    <Button asChild variant="outline" size="sm">
+      <Link href="/p">
+        <History />
+        {t(lang, 'patient.myVisits')}
+      </Link>
+    </Button>
+  );
+
   return (
-    <Shell>
+    <PatientShell action={myVisits}>
       {view.englishOnly && (
         <Alert>
           <Info />
@@ -220,6 +217,6 @@ export default function PatientPortal({ token, digitCount }) {
         <ShieldAlert />
         <AlertDescription>{t(lang, 'patient.notice')}</AlertDescription>
       </Alert>
-    </Shell>
+    </PatientShell>
   );
 }
