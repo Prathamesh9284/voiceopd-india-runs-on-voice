@@ -4,22 +4,39 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/lib/i18n';
+import { noteSchema } from '@/lib/schemas';
 
-const EMPTY_MEDICINE = { name: '', dose: '', timing: '', duration: '' };
+const EMPTY_MEDICINE = {
+  name: '',
+  dose: '',
+  morning: false,
+  noon: false,
+  evening: false,
+  night: false,
+  beforeFood: false,
+  afterFood: false,
+  asNeeded: false,
+  days: '',
+  instructions: '',
+};
 const MEDICINE_FIELDS = [
   ['name', 'note.medicineName'],
   ['dose', 'note.dose'],
-  ['timing', 'note.timing'],
-  ['duration', 'note.duration'],
+  ['days', 'note.days'],
+  ['instructions', 'note.instructions'],
 ];
+// The ticks become the patient's dose chart, so the doctor confirms them here.
+const MEDICINE_TICKS = ['morning', 'noon', 'evening', 'night', 'beforeFood', 'afterFood', 'asNeeded'];
 const toList = (value) => value.split(',').map((item) => item.trim()).filter(Boolean);
 
 export default function NoteEditor({ note, showIcd10, onSave, busy }) {
-  const [draft, setDraft] = useState(note);
+  // Parsing fills the chart fields and converts drafts saved in the older free-text format.
+  const [draft, setDraft] = useState(() => noteSchema.parse(note));
   const set = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const setMedicine = (index, key, value) =>
     set('medicines', draft.medicines.map((m, i) => (i === index ? { ...m, [key]: value } : m)));
@@ -63,6 +80,14 @@ export default function NoteEditor({ note, showIcd10, onSave, busy }) {
                   />
                 </div>
               ))}
+              <div className="flex flex-wrap gap-x-4 gap-y-2 sm:col-span-2 lg:col-span-4">
+                {MEDICINE_TICKS.map((key) => (
+                  <Label key={key} className="flex items-center gap-2 font-normal">
+                    <Checkbox checked={medicine[key]} onCheckedChange={(checked) => setMedicine(index, key, checked === true)} />
+                    {t('en', `patient.${key}`)}
+                  </Label>
+                ))}
+              </div>
               <div className="sm:col-span-2 lg:col-span-4">
                 <Button
                   type="button"

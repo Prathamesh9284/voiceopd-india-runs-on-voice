@@ -36,8 +36,8 @@ describe('consultation pipeline (no keys)', () => {
     const { doctorId, patient } = await demo('fever');
     const c = await startConsultation(doctorId, patient.id);
     await receiveRecording(doctorId, c.id, { text: DEMO.feverTranscript });
-    const edited = await voiceEdit(doctorId, c.id, { text: 'Change the duration to five days.' });
-    expect(edited.draftNote.medicines[0].duration).toBe('five days');
+    const edited = await voiceEdit(doctorId, c.id, { text: 'Change the duration to 5 days.' });
+    expect(edited.draftNote.medicines[0].days).toBe('5');
     expect(edited.draftNote.diagnosis).toBe('Viral fever');
   });
 
@@ -51,9 +51,9 @@ describe('consultation pipeline (no keys)', () => {
     expect(explanation.language).toBe('en');
     expect(explanation.text).toContain('Paracetamol');
     expect(explanation.sections.diagnosis).toBe('Viral fever');
-    expect(explanation.sections.medicines).toEqual([
-      { name: 'Paracetamol 650 mg', instructions: '1 tablet, twice a day after food, for 3 days' },
-    ]);
+    // Timing, food and days are shown as the dose chart; the words keep only the amount.
+    expect(explanation.sections.medicines).toEqual([{ name: 'Paracetamol 650 mg', instructions: '1 tablet' }]);
+    expect(explanation.text).toContain('in the morning and at night, after food, for 3 days');
     expect(explanation.sections.warningSigns).toEqual(['fever above 102', 'breathless']);
     expect(explanation.sections.followUp).toMatch(/^Please come back on \d{1,2} \w+ \d{4}\.$/);
 

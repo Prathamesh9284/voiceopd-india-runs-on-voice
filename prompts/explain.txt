@@ -14,9 +14,9 @@ Return ONLY JSON with exactly these keys:
   }
 }
 
-- text: a short, warm explanation that will be read aloud, covering everything in the sections, starting with a greeting to the patient by name.
+- text: a short, warm explanation that will be read aloud, starting with a greeting to the patient by name. It covers everything in the sections and, for each medicine, when to take it, before or after food and for how many days, in words.
 - sections.diagnosis: what the doctor found, in one short sentence.
-- sections.medicines: one entry per medicine in the note; "name" as written in the note, "instructions" says how much, when and for how long (for example "1 tablet, twice a day after food, for 5 days"). Leave out any part the note does not give.
+- sections.medicines: one entry per medicine, in the same order as the note; "name" as written in the note. The patient sees when to take it, before or after food and for how many days as a chart, so "instructions" holds only the amount per dose and the note's "instructions", translated (for example "1 tablet" or "1 tablet, only if fever"), or "".
 - sections.advice: the doctor's advice, or "".
 - sections.warningSigns: each warning sign as a short phrase the patient understands.
 - sections.followUp: one sentence with the follow-up date written out in words (for example "Please come back on 1 December 2026."), or "" if there is none.
