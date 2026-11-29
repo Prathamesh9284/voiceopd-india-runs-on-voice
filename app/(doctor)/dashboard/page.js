@@ -1,17 +1,26 @@
 import { CalendarCheck, FilePenLine, TriangleAlert, Users } from 'lucide-react';
 import Link from 'next/link';
+import MetricsSection from '@/components/doctor/metrics/MetricsSection';
+import UpcomingFollowUps from '@/components/doctor/UpcomingFollowUps';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { requireDoctorPage } from '@/lib/auth/doctor';
+import { doctorMetrics, upcomingFollowUps } from '@/lib/db/metrics';
 import { dashboardSummary, getDoctorById } from '@/lib/db/queries';
 import { t } from '@/lib/i18n';
 
+const DEFAULT_DAYS = 14;
 const today = () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default async function DashboardPage() {
   const doctorId = await requireDoctorPage();
-  const [doctor, summary] = await Promise.all([getDoctorById(doctorId), dashboardSummary(doctorId)]);
+  const [doctor, summary, metrics, followUps] = await Promise.all([
+    getDoctorById(doctorId),
+    dashboardSummary(doctorId),
+    doctorMetrics(doctorId, DEFAULT_DAYS),
+    upcomingFollowUps(doctorId),
+  ]);
   const { pendingReviews, openAlerts, recentPatients } = summary;
 
   return (
@@ -28,6 +37,10 @@ export default async function DashboardPage() {
           </Link>
         </Button>
       </div>
+
+      <MetricsSection initial={metrics} initialDays={DEFAULT_DAYS} />
+
+      <h2 className="pt-2 text-sm font-medium text-muted-foreground">{t('en', 'dashboard.todaysWork')}</h2>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
@@ -76,6 +89,8 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <UpcomingFollowUps rows={followUps} />
 
       <Card>
         <CardHeader>

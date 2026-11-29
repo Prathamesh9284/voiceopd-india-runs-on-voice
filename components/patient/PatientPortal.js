@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ExplanationSections from '@/components/patient/ExplanationSections';
+import PatientMetrics from '@/components/patient/PatientMetrics';
 import PatientShell from '@/components/patient/PatientShell';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
@@ -159,6 +160,8 @@ export default function PatientPortal({ token, digitCount }) {
           </div>
         </CardContent>
       </Card>
+
+      {view.metrics && <PatientMetrics metrics={view.metrics} lang={lang} />}
 
       <Card>
         <CardHeader>
