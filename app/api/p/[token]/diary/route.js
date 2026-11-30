@@ -7,6 +7,6 @@ export const maxDuration = 300;
 
 export const POST = handle(async (req, { params }) => {
   const { token } = await params;
-  const { warning, message } = await addDiaryEntry(token, await requirePatientSession(), await readInput(req));
-  return ok({ warning, message });
+  const { warning, message, audioUrl } = await addDiaryEntry(token, await requirePatientSession(), await readInput(req));
+  return ok({ warning, message, audioUrl });
 });

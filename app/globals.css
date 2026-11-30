@@ -93,3 +93,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Homepage hero waveform: gentle vertical breathing. Only runs under motion-safe. */
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}

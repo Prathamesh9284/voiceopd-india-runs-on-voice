@@ -41,7 +41,7 @@ describe('patient portal (no keys)', () => {
     expect(history.doctors.map((d) => d.doctorName)).toEqual([DEMO.doctor.name, DEMO.secondDoctor.name]);
     expect(history.doctors[0].visits.map((v) => v.token)).toEqual([TOKEN, 'demo-history-asha']);
     expect(history.doctors[1].visits.map((v) => v.token)).toEqual(['demo-history-vikram']);
-    expect((await visitHistory(phoneKey('9123456789'))).doctors).toEqual([]);
+    expect((await visitHistory(phoneKey('9000000000'))).doctors).toEqual([]);
   });
 
   it('a warning sign creates an alert and returns the seek-care message instead of an answer', async () => {

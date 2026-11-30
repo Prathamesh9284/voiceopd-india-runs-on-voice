@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ExplanationSections from '@/components/patient/ExplanationSections';
+import PatientMetrics from '@/components/patient/PatientMetrics';
 import PatientShell from '@/components/patient/PatientShell';
 import Recorder from '@/components/Recorder';
 import SpeakButton from '@/components/SpeakButton';
@@ -24,8 +25,19 @@ async function fetchView(base) {
 
 const formatDate = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
-// Native scripts so a patient recognises their own language at a glance.
-const NATIVE_NAMES = { en: 'English', hi: 'हिन्दी', mr: 'मराठी', ta: 'தமிழ்', bn: 'বাংলা', te: 'తెలుగు', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' };
+// A reply to the patient, with the same voice as the explanation (or the phone's voice if none).
+function ReplyAlert({ reply, lang }) {
+  const warning = reply.outcome === 'warning';
+  return (
+    <Alert variant={warning ? 'destructive' : 'default'}>
+      {warning ? <ShieldAlert /> : <Info />}
+      <AlertDescription className="space-y-3">
+        <p className={warning ? 'text-destructive' : ''}>{reply.answerText}</p>
+        <SpeakButton url={reply.answerAudioUrl} text={reply.answerText} lang={lang} label={t(lang, 'patient.listen')} autoPlay />
+      </AlertDescription>
+    </Alert>
+  );
+}
 
 export default function PatientPortal({ token, digitCount }) {
   const [view, setView] = useState(null);
@@ -34,13 +46,9 @@ export default function PatientPortal({ token, digitCount }) {
   const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState('');
   const [lastReply, setLastReply] = useState(null);
-  // A language preview the patient chose for the explanation only; it never changes the
-  // canonical page language (view.language), which the clinic set and answers come back in.
-  const [preview, setPreview] = useState(null);
+  const [lastDiaryReply, setLastDiaryReply] = useState(null);
   const base = `/api/p/${token}`;
   const lang = view?.language ?? 'en';
-  const explanation = preview ?? view?.explanation;
-  const explanationLang = preview?.language ?? lang;
 
   // Fetches outside React; state is only set in the callback (see effect below).
   function showResult({ status, data }) {
@@ -73,23 +81,11 @@ export default function PatientPortal({ token, digitCount }) {
     setBusy(kind);
     try {
       const reply = await api(`${base}/${kind}`, { form: inputForm(input) });
-      setLastReply(kind === 'ask' ? reply : { answerText: reply.message, outcome: reply.warning ? 'warning' : 'saved' });
+      // Each reply stays in its own card, voiced by the same service as the explanation.
+      const at = Date.now(); // keys the reply so each new one mounts, and plays, afresh
+      if (kind === 'ask') setLastReply({ ...reply, at });
+      else setLastDiaryReply({ at, answerText: reply.message, answerAudioUrl: reply.audioUrl, outcome: reply.warning ? 'warning' : 'saved' });
       await load();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy('');
-    }
-  }
-
-  // Re-explains the approved note in the chosen language via the explain pipeline + TTS chain.
-  // Updates only the preview (the explanation card), not the canonical page language.
-  async function switchLanguage(code) {
-    if (code === explanationLang || busy) return;
-    setBusy('lang');
-    try {
-      const next = await api(`${base}/explain`, { json: { language: code } });
-      setPreview(next.language === lang ? null : next);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -169,46 +165,21 @@ export default function PatientPortal({ token, digitCount }) {
           <CardDescription>{view.patientName}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {view.languages.length > 1 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">{t(lang, 'patient.chooseLanguage')}</p>
-              <div className="flex flex-wrap gap-2">
-                {view.languages.map(({ code }) => (
-                  <Button
-                    key={code}
-                    type="button"
-                    variant={code === explanationLang ? 'default' : 'outline'}
-                    size="sm"
-                    className="font-deva"
-                    disabled={Boolean(busy)}
-                    onClick={() => switchLanguage(code)}
-                  >
-                    {busy === 'lang' && code !== explanationLang && <Loader2 className="animate-spin" />}
-                    {NATIVE_NAMES[code] ?? code}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-          {busy === 'lang' ? (
-            <Skeleton className="h-28 w-full" />
-          ) : (
-            <>
-              <SpeakButton
-                url={explanation.audioUrl}
-                text={explanation.text}
-                lang={explanationLang}
-                label={t(lang, 'patient.listen')}
-                variant="default"
-                showWave
-              />
-              <div className="font-deva">
-                <ExplanationSections explanation={explanation} lang={explanationLang} />
-              </div>
-            </>
-          )}
+          <SpeakButton
+            url={view.explanation.audioUrl}
+            text={view.explanation.text}
+            lang={lang}
+            label={t(lang, 'patient.listen')}
+            variant="default"
+            showWave
+          />
+          <div className="font-deva">
+            <ExplanationSections explanation={view.explanation} lang={lang} />
+          </div>
         </CardContent>
       </Card>
+
+      {view.metrics && <PatientMetrics metrics={view.metrics} lang={lang} />}
 
       <Card>
         <CardHeader>
@@ -226,15 +197,7 @@ export default function PatientPortal({ token, digitCount }) {
               {t(lang, 'patient.thinking')}
             </p>
           )}
-          {lastReply && busy !== 'ask' && (
-            <Alert variant={lastReply.outcome === 'warning' ? 'destructive' : 'default'}>
-              {lastReply.outcome === 'warning' ? <ShieldAlert /> : <Info />}
-              <AlertDescription className="space-y-3">
-                <p className={lastReply.outcome === 'warning' ? 'text-destructive' : ''}>{lastReply.answerText}</p>
-                <SpeakButton url={lastReply.answerAudioUrl} text={lastReply.answerText} lang={lang} label={t(lang, 'patient.listen')} />
-              </AlertDescription>
-            </Alert>
-          )}
+          {lastReply && busy !== 'ask' && <ReplyAlert key={lastReply.at} reply={lastReply} lang={lang} />}
           {view.questions.length > 0 && (
             <>
               <Separator />
@@ -263,6 +226,7 @@ export default function PatientPortal({ token, digitCount }) {
           </CardHeader>
           <CardContent className="space-y-4">
             <Recorder lang={lang} label={t(lang, 'patient.diary')} busy={Boolean(busy)} onRecorded={(input) => send('diary', input)} />
+            {lastDiaryReply && busy !== 'diary' && <ReplyAlert key={lastDiaryReply.at} reply={lastDiaryReply} lang={lang} />}
             {view.diary.length > 0 && (
               <ul className="space-y-2 text-sm">
                 {view.diary.map((entry) => (

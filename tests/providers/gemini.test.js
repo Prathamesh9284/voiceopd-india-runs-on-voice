@@ -25,7 +25,7 @@ describe('gemini provider', () => {
     await expect(gemini.generate({ system: 's', user: 'u' })).rejects.toThrow('SAFETY');
   });
 
-  it('is tried after OpenAI and before the template fallback', () => {
-    expect(chainFor('ai').status().map((p) => p.id)).toEqual(['openai', 'gemini', 'mock']);
+  it('is tried first, then OpenAI, then the template fallback', () => {
+    expect(chainFor('ai').status().map((p) => p.id)).toEqual(['gemini', 'openai', 'mock']);
   });
 });
