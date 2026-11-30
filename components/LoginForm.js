@@ -17,17 +17,22 @@ export default function LoginForm({ demo }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function submit(event) {
-    event.preventDefault();
+  // Demo sign-in has its own route, so the demo password never reaches the page.
+  async function signIn(credentials) {
     setBusy(true);
     try {
-      await api('/api/auth/login', { json: { email, password } });
+      await (credentials ? api('/api/auth/login', { json: credentials }) : api('/api/auth/demo', { method: 'POST' }));
       router.push('/patients');
       router.refresh();
     } catch (err) {
       toast.error(err.message);
       setBusy(false);
     }
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    signIn({ email, password });
   }
 
   return (
@@ -51,25 +56,13 @@ export default function LoginForm({ demo }) {
         </Button>
       </form>
 
+      {/* One tap into the demo clinic; the credentials are not shown on the page. */}
       {demo && (
         <div className="flex flex-col gap-3">
           <Separator className="my-1" />
-          <p className="text-sm font-medium">{t('en', 'login.demoTitle')}</p>
-          <p className="text-sm text-muted-foreground">
-            {demo.email} / {demo.password}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => {
-              setEmail(demo.email);
-              setPassword(demo.password);
-            }}
-          >
+          <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => signIn()}>
             {t('en', 'login.useDemo')}
           </Button>
-          <p className="text-sm text-muted-foreground">{t('en', 'login.demoPatient', { link: demo.patientLink, digits: demo.patientDigits })}</p>
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { CircleAlert, Copy, Info, Lock, MessageCircle, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import NoteEditor from '@/components/doctor/NoteEditor';
@@ -21,6 +22,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { api, inputForm } from '@/lib/client/api';
 import { fillTemplate } from '@/lib/domain/template';
@@ -32,6 +34,9 @@ const noSubscription = () => () => {};
 export default function ConsultWorkspace({ initial, patient, features, clinic }) {
   const [consultation, setConsultation] = useState(initial);
   const [busy, setBusy] = useState('');
+  // Opens right after approval so the doctor shares in one step, then lands back on the patient.
+  const [shareOpen, setShareOpen] = useState(false);
+  const router = useRouter();
   // The share link needs the browser's origin; the server render has none.
   const origin = useSyncExternalStore(noSubscription, () => window.location.origin, () => '');
   const base = `/api/consultations/${consultation.id}`;
@@ -42,6 +47,7 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
     try {
       setConsultation(await request());
       if (successMessage) toast.success(successMessage);
+      if (kind === 'approving' && features.whatsappShare) setShareOpen(true);
     } catch (err) {
       toast.error(err.message);
       setConsultation(await api(base, { method: 'GET' }).catch(() => consultation));
@@ -54,6 +60,12 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
   const link = `${origin}/p/${consultation.linkToken}`;
   const message = fillTemplate(clinic.whatsappMessage, { name: patient.name, clinic: clinic.name, link });
   const markSent = () => api(`${base}/sent`).then(setConsultation).catch((err) => toast.error(err.message));
+  const backToPatients = () => router.push('/patients');
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(link);
+    toast.success(t('en', 'consult.copied'));
+    markSent();
+  };
   const { processing, status, draftNote, approvedNote } = consultation;
   const needsRecording = processing === 'awaiting_audio' || (processing === 'failed' && !consultation.transcript && !consultation.audioRef);
 
@@ -183,20 +195,44 @@ export default function ConsultWorkspace({ initial, patient, features, clinic })
                 {t('en', 'consult.whatsapp')}
               </a>
             </Button>
-            <Button
-              variant="outline"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link);
-                toast.success(t('en', 'consult.copied'));
-                markSent();
-              }}
-            >
+            <Button variant="outline" onClick={copyLink}>
               <Copy />
               {t('en', 'consult.copyLink')}
             </Button>
           </CardContent>
         </Card>
       )}
+
+      <Dialog open={shareOpen} onOpenChange={(open) => !open && backToPatients()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('en', 'consult.shareDialogTitle', { name: patient.name })}</DialogTitle>
+            <DialogDescription>{t('en', 'consult.shareDialogHint')}</DialogDescription>
+          </DialogHeader>
+          <p className="rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs break-all">{link}</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={copyLink}>
+              <Copy />
+              {t('en', 'consult.copyLink')}
+            </Button>
+            <Button asChild>
+              {/* Sending is the last step: mark it sent, open WhatsApp in a new tab, return to the patient. */}
+              <a
+                href={whatsappUrl(patient.phone, message)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  markSent();
+                  backToPatients();
+                }}
+              >
+                <MessageCircle />
+                {t('en', 'consult.whatsapp')}
+              </a>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {consultation.lockedAt && (
         <Alert variant="destructive">

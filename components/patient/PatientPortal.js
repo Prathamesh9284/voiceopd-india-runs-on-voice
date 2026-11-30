@@ -25,6 +25,20 @@ async function fetchView(base) {
 
 const formatDate = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
+// A reply to the patient, with the same voice as the explanation (or the phone's voice if none).
+function ReplyAlert({ reply, lang }) {
+  const warning = reply.outcome === 'warning';
+  return (
+    <Alert variant={warning ? 'destructive' : 'default'}>
+      {warning ? <ShieldAlert /> : <Info />}
+      <AlertDescription className="space-y-3">
+        <p className={warning ? 'text-destructive' : ''}>{reply.answerText}</p>
+        <SpeakButton url={reply.answerAudioUrl} text={reply.answerText} lang={lang} label={t(lang, 'patient.listen')} autoPlay />
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 export default function PatientPortal({ token, digitCount }) {
   const [view, setView] = useState(null);
   const [needsVerify, setNeedsVerify] = useState(false);
@@ -32,6 +46,7 @@ export default function PatientPortal({ token, digitCount }) {
   const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState('');
   const [lastReply, setLastReply] = useState(null);
+  const [lastDiaryReply, setLastDiaryReply] = useState(null);
   const base = `/api/p/${token}`;
   const lang = view?.language ?? 'en';
 
@@ -66,7 +81,10 @@ export default function PatientPortal({ token, digitCount }) {
     setBusy(kind);
     try {
       const reply = await api(`${base}/${kind}`, { form: inputForm(input) });
-      setLastReply(kind === 'ask' ? reply : { answerText: reply.message, outcome: reply.warning ? 'warning' : 'saved' });
+      // Each reply stays in its own card, voiced by the same service as the explanation.
+      const at = Date.now(); // keys the reply so each new one mounts, and plays, afresh
+      if (kind === 'ask') setLastReply({ ...reply, at });
+      else setLastDiaryReply({ at, answerText: reply.message, answerAudioUrl: reply.audioUrl, outcome: reply.warning ? 'warning' : 'saved' });
       await load();
     } catch (err) {
       toast.error(err.message);
@@ -179,15 +197,7 @@ export default function PatientPortal({ token, digitCount }) {
               {t(lang, 'patient.thinking')}
             </p>
           )}
-          {lastReply && busy !== 'ask' && (
-            <Alert variant={lastReply.outcome === 'warning' ? 'destructive' : 'default'}>
-              {lastReply.outcome === 'warning' ? <ShieldAlert /> : <Info />}
-              <AlertDescription className="space-y-3">
-                <p className={lastReply.outcome === 'warning' ? 'text-destructive' : ''}>{lastReply.answerText}</p>
-                <SpeakButton url={lastReply.answerAudioUrl} text={lastReply.answerText} lang={lang} label={t(lang, 'patient.listen')} />
-              </AlertDescription>
-            </Alert>
-          )}
+          {lastReply && busy !== 'ask' && <ReplyAlert key={lastReply.at} reply={lastReply} lang={lang} />}
           {view.questions.length > 0 && (
             <>
               <Separator />
@@ -216,6 +226,7 @@ export default function PatientPortal({ token, digitCount }) {
           </CardHeader>
           <CardContent className="space-y-4">
             <Recorder lang={lang} label={t(lang, 'patient.diary')} busy={Boolean(busy)} onRecorded={(input) => send('diary', input)} />
+            {lastDiaryReply && busy !== 'diary' && <ReplyAlert key={lastDiaryReply.at} reply={lastDiaryReply} lang={lang} />}
             {view.diary.length > 0 && (
               <ul className="space-y-2 text-sm">
                 {view.diary.map((entry) => (

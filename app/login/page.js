@@ -2,17 +2,11 @@ import { Mic } from 'lucide-react';
 import Link from 'next/link';
 import FallbackBanner from '@/components/FallbackBanner';
 import LoginForm from '@/components/LoginForm';
-import { getConfig } from '@/lib/config/app.config';
 import { getEnv } from '@/lib/config/env';
-import { DEMO_PATIENT_DIGITS } from '@/seed/demo-data';
 
 export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
-  const { demo } = getConfig();
-  const demoHint = getEnv().demoLogin
-    ? { email: demo.doctorEmail, password: demo.password, patientLink: `/p/${demo.patientLinkToken}`, patientDigits: DEMO_PATIENT_DIGITS }
-    : null;
 
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
@@ -26,7 +20,7 @@ export default function LoginPage() {
         <FallbackBanner />
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-sm">
-            <LoginForm demo={demoHint} />
+            <LoginForm demo={getEnv().demoLogin} />
           </div>
         </div>
       </div>

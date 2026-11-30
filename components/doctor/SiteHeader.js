@@ -1,8 +1,9 @@
 'use client';
 
-import { BellRing, LayoutDashboard, Menu, Mic, Settings2, Users } from 'lucide-react';
+import { BellRing, LayoutDashboard, Menu, Mic, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Suspense } from 'react';
 import PatientSearch from '@/components/doctor/PatientSearch';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,6 @@ const LINKS = [
   { href: '/dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
   { href: '/patients', label: 'nav.patients', icon: Users },
   { href: '/alerts', label: 'nav.alerts', icon: BellRing },
-  { href: '/status', label: 'nav.status', icon: Settings2 },
 ];
 
 const initials = (name) =>
@@ -67,7 +67,10 @@ export default function SiteHeader({ doctor }) {
         <nav className="hidden items-center gap-1 md:flex">{LINKS.map(navLink)}</nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <PatientSearch />
+          {/* Reads ?q= from the URL, which needs a Suspense boundary in the shared layout. */}
+          <Suspense fallback={null}>
+            <PatientSearch />
+          </Suspense>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full" aria-label={doctor.name}>

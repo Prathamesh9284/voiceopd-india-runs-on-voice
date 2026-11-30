@@ -1,5 +1,4 @@
-import AddPatientForm from '@/components/doctor/AddPatientForm';
-import PatientList from '@/components/doctor/PatientList';
+import PatientsDirectory from '@/components/doctor/PatientsDirectory';
 import { requireDoctorPage } from '@/lib/auth/doctor';
 import { listPatients } from '@/lib/db/queries';
 import { t } from '@/lib/i18n';
@@ -17,8 +16,7 @@ export default async function PatientsPage() {
           <p className="text-sm text-muted-foreground">{t('en', 'patients.subtitle')}</p>
         </div>
       </div>
-      <AddPatientForm languages={languages} samples={SAMPLE_PATIENTS} />
-      <PatientList patients={patients} languageNames={languageNames} />
+      <PatientsDirectory patients={patients} languages={languages} languageNames={languageNames} samples={SAMPLE_PATIENTS} />
     </>
   );
 }
