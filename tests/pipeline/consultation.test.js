@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as q from '@/lib/db/queries';
 import { approve, markSent, receiveRecording, startConsultation, updateNote, voiceEdit } from '@/lib/pipeline/consultation';
+import { addDays, clinicToday } from '@/lib/domain/clinicDate';
 import { DEMO } from '@/seed/demo-data';
 
 async function demo(key) {
@@ -39,6 +40,16 @@ describe('consultation pipeline (no keys)', () => {
     const edited = await voiceEdit(doctorId, c.id, { text: 'Change the duration to 5 days.' });
     expect(edited.draftNote.medicines[0].days).toBe('5');
     expect(edited.draftNote.diagnosis).toBe('Viral fever');
+  });
+
+  it('voice edit sets the follow-up from a spoken interval, counted from the clinic day', async () => {
+    const { doctorId, patient } = await demo('fever');
+    const c = await startConsultation(doctorId, patient.id);
+    await receiveRecording(doctorId, c.id, { text: DEMO.feverTranscript });
+    const edited = await voiceEdit(doctorId, c.id, { text: 'Come back after 2 days.' });
+    expect(edited.draftNote.followUpDate).toBe(addDays(clinicToday().date, 2));
+    expect(edited.draftNote).not.toHaveProperty('followUpInDays');
+    expect(edited.draftNote.medicines[0].days).toBe('3');
   });
 
   it('approval creates the explanation; a later edit keeps the last approved version', async () => {

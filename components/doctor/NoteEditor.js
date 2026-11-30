@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -30,6 +30,21 @@ const MEDICINE_FIELDS = [
   ['days', 'note.days'],
   ['instructions', 'note.instructions'],
 ];
+// One-tap starters for the usual measurements; any other can be added with a blank row.
+const COMMON_VITALS = [
+  { name: 'Height', unit: 'cm' },
+  { name: 'Weight', unit: 'kg' },
+  { name: 'Blood pressure', unit: 'mmHg' },
+  { name: 'Pulse', unit: 'bpm' },
+  { name: 'Temperature', unit: '°F' },
+  { name: 'SpO2', unit: '%' },
+  { name: 'Blood sugar', unit: 'mg/dL' },
+];
+const VITAL_FIELDS = [
+  ['name', 'note.vitalName'],
+  ['value', 'note.vitalValue'],
+  ['unit', 'note.vitalUnit'],
+];
 // The ticks become the patient's dose chart, so the doctor confirms them here.
 const MEDICINE_TICKS = ['morning', 'noon', 'evening', 'night', 'beforeFood', 'afterFood', 'asNeeded'];
 const toList = (value) => value.split(',').map((item) => item.trim()).filter(Boolean);
@@ -40,6 +55,10 @@ export default function NoteEditor({ note, showIcd10, onSave, busy }) {
   const set = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const setMedicine = (index, key, value) =>
     set('medicines', draft.medicines.map((m, i) => (i === index ? { ...m, [key]: value } : m)));
+  const setVital = (index, key, value) =>
+    set('vitals', draft.vitals.map((v, i) => (i === index ? { ...v, [key]: value } : v)));
+  const addVital = (vital) => set('vitals', [...draft.vitals, { name: '', value: '', unit: '', ...vital }]);
+  const recorded = new Set(draft.vitals.map((v) => v.name.trim().toLowerCase()));
 
   return (
     <form
@@ -60,6 +79,47 @@ export default function NoteEditor({ note, showIcd10, onSave, busy }) {
             <Input id="icd10" value={draft.icd10.join(', ')} onChange={(e) => set('icd10', toList(e.target.value))} />
           </div>
         )}
+      </div>
+
+      <div className="space-y-3">
+        <div className="space-y-0.5">
+          <Label>{t('en', 'note.vitals')}</Label>
+          <p className="text-xs text-muted-foreground">{t('en', 'note.vitalsHint')}</p>
+        </div>
+        {draft.vitals.map((vital, index) => (
+          <div key={index} className="flex items-end gap-2">
+            {VITAL_FIELDS.map(([key, label]) => (
+              <div key={key} className={key === 'unit' ? 'w-24 space-y-1.5' : 'min-w-0 flex-1 space-y-1.5'}>
+                <Label htmlFor={`v${index}-${key}`} className="text-xs text-muted-foreground">
+                  {t('en', label)}
+                </Label>
+                <Input id={`v${index}-${key}`} value={vital[key]} onChange={(e) => setVital(index, key, e.target.value)} />
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-destructive hover:text-destructive"
+              aria-label={t('en', 'note.remove')}
+              onClick={() => set('vitals', draft.vitals.filter((_, i) => i !== index))}
+            >
+              <X />
+            </Button>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          {COMMON_VITALS.filter((v) => !recorded.has(v.name.toLowerCase())).map((vital) => (
+            <Button key={vital.name} type="button" variant="secondary" size="sm" onClick={() => addVital(vital)}>
+              <Plus />
+              {vital.name}
+            </Button>
+          ))}
+          <Button type="button" variant="outline" size="sm" onClick={() => addVital()}>
+            <Plus />
+            {t('en', 'note.addVital')}
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-3">
